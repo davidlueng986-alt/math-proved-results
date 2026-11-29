@@ -58,12 +58,8 @@ theorem inner_triangles_hit_bound (L : List (Fin 6))
       omega
 
 theorem dual_star_component_bound {α : Type} (S C : List α) :
-    (S ++ C).length = S.length + C.length := by
-  induction S with
-  | nil => simp
-  | cons _ ts ih =>
-    simp only [List.cons_append, List.length]
-    omega
+    (S ++ C).length = S.length + C.length :=
+  List.length_append S C
 
 theorem facial_upper_bound (fH s c k : Nat)
     (h_part : fH + k = fA8)
@@ -116,6 +112,10 @@ def distA7 (u v : Fin 7) : Nat :=
   | 6, 0 => 2 | 6, 1 => 2 | 6, 2 => 5 | 6, 3 => 2 | 6, 4 => 4 | 6, 5 => 4 | 6, 6 => 0
   | _, _ => 0
 
+def allFin7 : List (Fin 7) :=
+  [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩,
+   ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩]
+
 theorem wA7_pos : ∀ u v : Fin 7, adjA7 u v = true → wA7 u v > 0 := by
   decide
 
@@ -124,7 +124,7 @@ theorem distA7_exact_metric :
     (∀ u v : Fin 7, adjA7 u v = true → distA7 u v ≤ wA7 u v) ∧
     (∀ u v z : Fin 7, distA7 u z ≤ distA7 u v + distA7 v z) ∧
     (∀ u v : Fin 7, u ≠ v →
-      ∃ x : Fin 7, adjA7 u x = true ∧ distA7 u v = wA7 u x + distA7 x v) := by
+      allFin7.any (fun x => adjA7 u x && (distA7 u v == wA7 u x + distA7 x v)) = true) := by
   decide
 
 def isGeodesicTriangle (a b c : Fin 7) : Bool :=

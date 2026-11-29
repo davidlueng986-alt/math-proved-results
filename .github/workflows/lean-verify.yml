@@ -8,6 +8,10 @@ on:
       - '.github/workflows/lean-verify.yml'
   workflow_dispatch:
 
+concurrency:
+  group: lean-verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -20,22 +24,28 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.14.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Kernel-verify all Lean 4 proof files (zero sorry check)
+      - name: Kernel-verify all 16 Lean 4 proof files (strict zero-sorry check)
         run: |
-          set -e
           lean --version
+          PASS=0
           FAIL=0
           for f in lean/*.lean; do
             echo "=== Verifying $f ==="
-            if grep -E '\bsorry\b' "$f"; then
-              echo "ERROR: sorry found in $f"
-              FAIL=1
+            OUT=$(lean "$f" 2>&1)
+            RC=$?
+            if [ -n "$OUT" ]; then
+              echo "$OUT"
             fi
-            if lean "$f"; then
-              echo "PASS: $f"
+            if [ $RC -ne 0 ]; then
+              echo "FAIL (compiler error): $f"
+              FAIL=$((FAIL + 1))
+            elif echo "$OUT" | grep -q "declaration uses 'sorry'"; then
+              echo "FAIL (uses sorry): $f"
+              FAIL=$((FAIL + 1))
             else
-              echo "FAIL: $f"
-              FAIL=1
+              echo "PASS: $f"
+              PASS=$((PASS + 1))
             fi
           done
-          exit $FAIL
+          echo "=== SUMMARY: PASS=$PASS FAIL=$FAIL ==="
+          [ $FAIL -eq 0 ]

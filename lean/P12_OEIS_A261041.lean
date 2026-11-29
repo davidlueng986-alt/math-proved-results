@@ -206,13 +206,15 @@ theorem stepPsi_props {t lastW uPrev uCur uNext : Nat}
         have hlpos : lastW > 0 := by
           have : lastW ≠ 0 := fun h => hpu (hiff.mp h)
           omega
+        have htge : t ≥ 1 := by omega
         have hnp : uNext ≠ uPrev := hAdj hpu
         have hub2 := unskip2_bounds (a := uPrev) (b := uCur) (y := uNext) (t := t)
           hu1 (by omega) hnp heq hp1 hpt hc1 hct hpu
         have hsb := skip_bounds (c := lastW) (x := unskip2 uPrev uCur uNext) (t := t - 1)
           hub2.1 (by omega) hlpos (by omega)
+        have hsb_le : skip lastW (unskip2 uPrev uCur uNext) ≤ t := by omega
         refine ⟨by omega, fun _ => hsb.2.2, by omega, by omega, ?_⟩
-        exact ⟨by omega, hc1, hct, hu1, by omega, by omega⟩
+        exact ⟨hsb_le, hc1, hct, hu1, by omega, by omega⟩
 
 theorem stepPsi_stepPhi {t lastW uPrev uCur wm : Nat}
     (hInv : Inv t lastW uPrev uCur)
@@ -254,7 +256,8 @@ theorem stepPhi_stepPsi {t lastW uPrev uCur uNext : Nat}
   · simp [heq]
   · by_cases hnew : uNext = t + 2
     · have h0 : t + 1 ≠ 0 := by omega
-      simp [heq, hnew, h0]
+      have hne2 : t + 2 ≠ uCur := by omega
+      simp [heq, hnew, h0, hne2]
     · by_cases hpu : uPrev = uCur
       · have hl0 : lastW = 0 := hiff.mpr hpu
         have hub := unskip_bounds (c := uCur) (y := uNext) (t := t)
@@ -281,15 +284,15 @@ theorem phiAux_valid : ∀ (w : List Nat) (t lastW uPrev uCur : Nat),
   | wm :: ws, t, lastW, uPrev, uCur, hInv, ⟨hwm, hAdj, hws⟩ => by
     have hp := stepPhi_props hInv hwm hAdj
     rcases hp with ⟨h1, h2, h3, _, h5, hInvNext⟩
+    dsimp only [phiAux, ValidB]
     refine ⟨h1, h2, h3, ?_⟩
     have hEqT : (if stepPhi t lastW uPrev uCur wm = t + 2 then t + 2 else t + 1) =
         (if wm = t + 1 then t + 1 else t) + 1 := by
       by_cases h : wm = t + 1
       · have h' : stepPhi t lastW uPrev uCur wm = t + 2 := h5.mpr h
-        simp [h, h']
+        rw [if_pos h', if_pos h]
       · have h' : stepPhi t lastW uPrev uCur wm ≠ t + 2 := fun hh => h (h5.mp hh)
-        simp [h, h']
-    dsimp only [phiAux]
+        rw [if_neg h', if_neg h]
     rw [hEqT]
     exact phiAux_valid ws _ wm uCur (stepPhi t lastW uPrev uCur wm) hInvNext hws
 
@@ -300,18 +303,18 @@ theorem psiAux_valid : ∀ (us : List Nat) (t lastW uPrev uCur : Nat),
   | uNext :: us, t, lastW, uPrev, uCur, hInv, ⟨h1, h2, h3, hus⟩ => by
     have hp := stepPsi_props hInv h1 h2 h3
     rcases hp with ⟨hwm, hAdj, _, h5, hInvNext⟩
+    dsimp only [psiAux, ValidA]
     refine ⟨hwm, hAdj, ?_⟩
     have hEqT : (if stepPsi t lastW uPrev uCur uNext = t + 1 then t + 1 else t) =
         (if uNext = t + 2 then t + 1 else t) := by
       by_cases h : uNext = t + 2
       · have h' : stepPsi t lastW uPrev uCur uNext = t + 1 := h5.mpr h
-        simp [h, h']
+        rw [if_pos h', if_pos h]
       · have h' : stepPsi t lastW uPrev uCur uNext ≠ t + 1 := fun hh => h (h5.mp hh)
-        simp [h, h']
+        rw [if_neg h', if_neg h]
     have hEqS : (if uNext = t + 2 then t + 2 else t + 1) =
         (if uNext = t + 2 then t + 1 else t) + 1 := by
       split <;> omega
-    dsimp only [psiAux]
     rw [hEqT]
     rw [hEqS] at hus
     exact psiAux_valid us _ (stepPsi t lastW uPrev uCur uNext) uCur uNext hInvNext hus
@@ -328,9 +331,9 @@ theorem psiAux_phiAux : ∀ (w : List Nat) (t lastW uPrev uCur : Nat),
         (if wm = t + 1 then t + 1 else t) := by
       by_cases h : wm = t + 1
       · have h' : stepPhi t lastW uPrev uCur wm = t + 2 := h5.mpr h
-        simp [h, h']
+        rw [if_pos h', if_pos h]
       · have h' : stepPhi t lastW uPrev uCur wm ≠ t + 2 := fun hh => h (h5.mp hh)
-        simp [h, h']
+        rw [if_neg h', if_neg h]
     dsimp only [phiAux, psiAux]
     rw [hstep, hEqT]
     exact congrArg (wm :: ·) (psiAux_phiAux ws _ wm uCur (stepPhi t lastW uPrev uCur wm) hInvNext hws)
@@ -347,9 +350,9 @@ theorem phiAux_psiAux : ∀ (us : List Nat) (t lastW uPrev uCur : Nat),
         (if uNext = t + 2 then t + 1 else t) := by
       by_cases h : uNext = t + 2
       · have h' : stepPsi t lastW uPrev uCur uNext = t + 1 := h5.mpr h
-        simp [h, h']
+        rw [if_pos h', if_pos h]
       · have h' : stepPsi t lastW uPrev uCur uNext ≠ t + 1 := fun hh => h (h5.mp hh)
-        simp [h, h']
+        rw [if_neg h', if_neg h]
     have hEqS : (if uNext = t + 2 then t + 2 else t + 1) =
         (if uNext = t + 2 then t + 1 else t) + 1 := by
       split <;> omega
