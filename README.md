@@ -1,8 +1,8 @@
 # Math Proved Results
 
-Public archive strictly limited to **completely proved whole-question resolutions** (zero remaining finite gaps or open tails), exact zero-float verification certificates, and Lean 4 formalizations (`davidlueng986-alt`). Partial results, asymptotic-only closures, and obstruction audits (including ABC/IUT and Erdős #272) remain in the private research repository `math-open-to-closed`.
+Public archive strictly limited to **completely proved whole-question resolutions** (zero remaining finite gaps or open tails), exact zero-float verification certificates, and Lean 4 formalizations (`davidlueng986-alt`). Partial results, asymptotic-only closures, and obstruction audits (including ABC/IUT, Erdős #272, and Marić Conjecture 5.1) remain in the private research repository `math-open-to-closed`.
 
-## Master Index of Completely Proved Whole Questions (13)
+## Master Index of Completely Proved Whole Questions (16)
 
 ### Previously Closed Problems (4)
 
@@ -13,7 +13,7 @@ Public archive strictly limited to **completely proved whole-question resolution
 | 3 | **Chen (2026) Conjecture 12.1** (`CHEN-2026-C12-1`) | `PROVED` (Complete) | Complete proof re-audited against original PDF; 351,768 partition tests + partial Lean core | [`proved/03-chen-2026-c12-1/README.md`](proved/03-chen-2026-c12-1/README.md) · [Zenodo](https://doi.org/10.5281/zenodo.22069069) |
 | 4 | **Erdős Problem #326** (`ERDOS-326`, Minimal additive basis) | `PROVED` (Complete) | Lean 4.36.0 kernel-verified (`propext`, `Classical.choice`, `Quot.sound`) | [`davidlueng986-alt/erdos-326-lean-proof`](https://github.com/davidlueng986-alt/erdos-326-lean-proof) |
 
-### Newly Proved Whole-Question Conjectures (9, 2026-11-29)
+### Newly Proved Whole-Question Conjectures (12, 2026-11-29)
 
 | # | Problem | Status | Core Mechanism & Verification | Proof File |
 |---:| :--- | :--- | :--- | :--- |
@@ -26,3 +26,6 @@ Public archive strictly limited to **completely proved whole-question resolution
 | 11 | **OEIS A308090** (Pedro Caceres Primality Characterization Conjecture, 2019) | `PROVED` (Complete, all $n \ge 1$) + `DISPROVED` single-base remarks | Fermat + Wilson for prime $p \ge 5$, composite $m \mid (m-1)!$ forcing $d \mid \gcd(2^n,3^n)=1$; refutes single-base remarks at $m=2^k, 3^k$; verified $1 \le n \le 2000$ + 3 control tests | [`proved/11-oeis-a308090/PROOF.md`](proved/11-oeis-a308090/PROOF.md) |
 | 12 | **OEIS A261041** (Gus Wiseman Set-Partition Conjecture, 2019) | `PROVED` (Complete, all $n \ge 0$) | Explicit canonical linear-time RGS bijection $\Phi : \mathcal{A}_n \xrightarrow{\sim} \mathcal{B}_n$ preserving block count $+1$ and exact omitted/adjacent-equality positions; verified exhaustively $n \le 8$ (9,093 pairs), OEIS $n \le 24$, + 2 control tests | [`proved/12-oeis-a261041/PROOF.md`](proved/12-oeis-a261041/PROOF.md) |
 | 13 | **OEIS A048587** (Pisot $L(6,10)$ 4th-Order Linear Recurrence) | `PROVED` (Complete, all $n \ge 0$) | $+1$ shift order-3 reduction + sign-canceling 4-term defect recurrence $D_n = -D_{n-2} - D_{n-3} + D_{n-4}$ + strict inductive contraction $\|D_n\| < g_{n-2}$; verified $0 \le n \le 1500$ + 3 control tests | [`proved/13-oeis-a048587/PROOF.md`](proved/13-oeis-a048587/PROOF.md) |
+| 14 | **Mandal–Mohan Conjecture 1.19 on Fibonacci Integral Means** ([arXiv:2611.32519v1](https://arxiv.org/html/2611.32519v1), Nov 2026) | `PROVED` (Complete, all $k \ge 3$, all $n \ge 1$) | Unique-Maximum Valuation Principle + mod-8 Diophantine $n=3$ + explicit prime powers $4 \le n \le 13$ + Carmichael primitive divisors $pq \ge (n-1)(n-2) > n$ for $n \ge 14$; verified in exact Python + 3 control tests | [`proved/14-mandal-mohan-conj-1-19/PROOF.md`](proved/14-mandal-mohan-conj-1-19/PROOF.md) |
+| 15 | **Chen–Fang–Kitaev Consecutive-Pattern Stability Conjecture** ([arXiv:2602.13566v2](https://arxiv.org/abs/2602.13566), Sep 2026) | `DISPROVED` (Minimal counterexample $p_5 = 12435$ + infinite family for all $k \ge 5$) | Goulden–Jackson cluster decomposition + total-order cluster rigidity proving $p_k = (1,\dots,k-3,k-1,k-2,k)$ is stable with closed-form symmetric multivariate GF; exact multiset verification up to 181,440 words + 2 control tests | [`proved/15-chen-fang-kitaev-stability/DISPROOF.md`](proved/15-chen-fang-kitaev-stability/DISPROOF.md) |
+| 16 | **Bicyclic Graph Conjecture on Imbalance Graphic Graphs** ([Kozerenko & Serdiuk 2023](https://opuscula.agh.edu.pl/vol43/1/art/opuscula_math_4305.pdf); [Wikipedia](https://en.wikipedia.org/wiki/Imbalance_conjecture)) | `PROVED` (Complete, all finite connected simple bicyclic graphs) | Bridge-Reduction Lemma + Unique-Max-Leaf Lemma + Leaf-Count Erdős–Gallai Criterion + Small-$\Delta$ graphicness + $2$-core degree excess $(t-1)(\Delta-2) \le 3$; exhaustively verified across all 2,720 bicyclic graphs ($4 \le n \le 9$) + 2 control tests | [`proved/16-bicyclic-imbalance-conjecture/PROOF.md`](proved/16-bicyclic-imbalance-conjecture/PROOF.md) |
