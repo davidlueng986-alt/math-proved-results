@@ -1,0 +1,41 @@
+name: Lean 4 Kernel Verification
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean-verify.yml'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.14.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.14.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Kernel-verify all Lean 4 proof files (zero sorry check)
+        run: |
+          set -e
+          lean --version
+          FAIL=0
+          for f in lean/*.lean; do
+            echo "=== Verifying $f ==="
+            if grep -E '\bsorry\b' "$f"; then
+              echo "ERROR: sorry found in $f"
+              FAIL=1
+            fi
+            if lean "$f"; then
+              echo "PASS: $f"
+            else
+              echo "FAIL: $f"
+              FAIL=1
+            fi
+          done
+          exit $FAIL
