@@ -2,15 +2,8 @@ name: Lean 4 Kernel Verification
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'lean/**'
-      - '.github/workflows/lean-verify.yml'
+  pull_request:
   workflow_dispatch:
-
-concurrency:
-  group: lean-verify-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   verify:
@@ -19,16 +12,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install elan & Lean 4.14.0
+      - name: Install elan and Lean 4.14.0
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.14.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Kernel-verify all 16 Lean 4 proof files (strict zero-sorry check)
+      - name: Verify all Lean 4 files (zero-sorry)
         run: |
+          set +e
           lean --version
           PASS=0
           FAIL=0
+          SUMMARY=""
           for f in lean/*.lean; do
             echo "=== Verifying $f ==="
             OUT=$(lean "$f" 2>&1)
@@ -37,15 +32,25 @@ jobs:
               echo "$OUT"
             fi
             if [ $RC -ne 0 ]; then
-              echo "FAIL (compiler error): $f"
+              STATUS="FAIL (compiler error)"
+              echo "$STATUS: $f"
               FAIL=$((FAIL + 1))
             elif echo "$OUT" | grep -q "declaration uses 'sorry'"; then
-              echo "FAIL (uses sorry): $f"
+              STATUS="FAIL (uses sorry)"
+              echo "$STATUS: $f"
               FAIL=$((FAIL + 1))
             else
-              echo "PASS: $f"
+              STATUS="PASS"
+              echo "$STATUS: $f"
               PASS=$((PASS + 1))
             fi
+            SUMMARY="${SUMMARY}$(printf "| %-45s | %-22s |\n" "$f" "$STATUS")"$'\n'
           done
+          echo ""
+          echo "========================================================================="
+          echo "| File                                          | Status                 |"
+          echo "|-----------------------------------------------|------------------------|"
+          printf "%s" "$SUMMARY"
+          echo "========================================================================="
           echo "=== SUMMARY: PASS=$PASS FAIL=$FAIL ==="
           [ $FAIL -eq 0 ]
