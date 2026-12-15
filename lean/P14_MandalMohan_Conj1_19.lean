@@ -39,7 +39,7 @@ theorem mul_pos_of_pos (a b : Nat) (ha : 0 < a) (hb : 0 < b) : 0 < a * b := by
 
 theorem pow_pos_of_pos (a k : Nat) (ha : 0 < a) : 0 < a ^ k := by
   induction k with
-  | zero => decide
+  | zero => simp
   | succ k' ih =>
     rw [Nat.pow_succ]
     exact mul_pos_of_pos (a ^ k') a ih ha
@@ -54,7 +54,7 @@ theorem mul_lt_mul_of_lt_of_pos (a b c : Nat) (hab : a < b) (hc : 0 < c) :
       rw [Nat.mul_one, Nat.mul_one]
       exact hab
     | succ c'' ih =>
-      rw [Nat.mul_succ, Nat.mul_succ]
+      rw [Nat.mul_succ a (c'' + 1), Nat.mul_succ b (c'' + 1)]
       omega
 
 theorem pow_lt_pow_left (a b k : Nat) (hab : a < b) (hk : 1 ≤ k) : a ^ k < b ^ k := by
@@ -66,12 +66,12 @@ theorem pow_lt_pow_left (a b k : Nat) (hab : a < b) (hk : 1 ≤ k) : a ^ k < b ^
       rw [Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
       exact hab
     | succ k'' ih =>
-      rw [Nat.pow_succ, Nat.pow_succ]
+      rw [Nat.pow_succ a (k'' + 1), Nat.pow_succ b (k'' + 1)]
       have hb_pos : 0 < b := by omega
       have h1 : a ^ (k'' + 1) * a ≤ a ^ (k'' + 1) * b :=
         Nat.mul_le_mul_left (a ^ (k'' + 1)) (by omega)
       have h2 : a ^ (k'' + 1) * b < b ^ (k'' + 1) * b :=
-        mul_lt_mul_of_lt_of_pos (a ^ (k'' + 1)) (b ^ (k'' + 1)) b ih hb_pos
+        mul_lt_mul_of_lt_of_pos (a ^ (k'' + 1)) (b ^ (k'' + 1)) b (ih (by omega)) hb_pos
       omega
 
 theorem dvd_of_odd_dvd_mul_two (d x : Nat) (hodd : d % 2 = 1) (hdvd : d ∣ x * 2) :
@@ -90,8 +90,7 @@ theorem dvd_of_odd_dvd_mul_two (d x : Nat) (hodd : d % 2 = 1) (hdvd : d ∣ x * 
             rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
           _ = 4 * ((d / 2) * (q / 2)) + 2 * (d / 2) * (q % 2) + 2 * (q / 2) + q % 2 := by
             have h4 : 2 * (d / 2) * (2 * (q / 2)) = 4 * ((d / 2) * (q / 2)) := by
-              rw [Nat.mul_assoc, ← Nat.mul_assoc (d / 2) 2 (q / 2), Nat.mul_comm (d / 2) 2,
-                  ← Nat.mul_assoc, Nat.mul_assoc]
+              rw [Nat.mul_assoc, Nat.mul_left_comm (d / 2) 2 (q / 2), ← Nat.mul_assoc]
             rw [h4, Nat.one_mul, Nat.one_mul, ← Nat.add_assoc]
       have hr : q % 2 = 0 ∨ q % 2 = 1 := by omega
       cases hr with
@@ -302,7 +301,7 @@ theorem pow2_sub_pow2_eq_two (u v : Nat) (h : 2 ^ u + 2 = 2 ^ v) :
         cases v' with
         | zero =>
           have hp : 0 < 2 ^ (u'' + 2) := pow_pos_of_pos 2 (u'' + 2) (by decide)
-          simp at h
+          change 2 ^ (u'' + 2) + 2 = 2 at h
           omega
         | succ v'' =>
           have hv4 : 2 ^ (v'' + 2) % 4 = 0 := pow2_ge2_mod4 v''
@@ -352,7 +351,8 @@ theorem case_n3_no_solution (k : Nat) (hk : 3 ≤ k) :
         have h2 : 2 * (b' + 1) = 2 * b' + 2 := by omega
         rw [h2, Nat.pow_succ, Nat.pow_succ, ih, Nat.pow_succ]
         rw [Nat.mul_assoc, Nat.mul_assoc, ← Nat.mul_assoc (3 ^ b') 3 3,
-            Nat.mul_comm (3 ^ b') 3, Nat.mul_assoc, Nat.mul_assoc]
+            Nat.mul_comm (3 ^ b') 3, Nat.mul_assoc, Nat.mul_assoc,
+            Nat.mul_left_comm (3 ^ b') 3 (3 ^ b' * 3), Nat.mul_comm (3 ^ b') 3]
     have h3b_pos : 1 ≤ 3 ^ b := pow_pos_of_pos 3 b (by decide)
     have hfac : (3 ^ b - 1) * (3 ^ b + 1) = 2 ^ (k + 1) := by
       have hsq := sq_sub_one_factor (3 ^ b) h3b_pos
@@ -394,18 +394,8 @@ def B : Nat → Nat
   | _ => 0
 
 theorem B_gt_n (n : Nat) (h1 : 4 ≤ n) (h2 : n ≤ 13) : n < B n := by
-  match n with
-  | 4 => decide
-  | 5 => decide
-  | 6 => decide
-  | 7 => decide
-  | 8 => decide
-  | 9 => decide
-  | 10 => decide
-  | 11 => decide
-  | 12 => decide
-  | 13 => decide
-  | _ => omega
+  have hcases : n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = 10 ∨ n = 11 ∨ n = 12 ∨ n = 13 := by omega
+  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem B_pow_gt_n_pow (n k : Nat) (h1 : 4 ≤ n) (h2 : n ≤ 13) (hk : 1 ≤ k) :
     n ^ k < (B n) ^ k :=

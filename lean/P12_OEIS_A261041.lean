@@ -28,12 +28,12 @@ theorem unskip_bounds {c y t : Nat} (hy1 : 1 ≤ y) (hyt : y ≤ t + 1)
 theorem unskip_skip {c x : Nat} (hx1 : 1 ≤ x) :
     unskip c (skip c x) = x := by
   unfold skip unskip
-  split <;> split <;> omega
+  split <;> (try split) <;> omega
 
 theorem skip_unskip {c y : Nat} (hyc : y ≠ c) :
     skip c (unskip c y) = y := by
   unfold skip unskip
-  split <;> split <;> omega
+  split <;> (try split) <;> omega
 
 def skip2 (a b r : Nat) : Nat :=
   if a < b then skip b (skip a r) else skip a (skip b r)
@@ -148,20 +148,20 @@ theorem stepPhi_props {t lastW uPrev uCur wm : Nat}
   · simp only [h0, ↓reduceIte]
     have hne : (0 : Nat) ≠ t + 1 := by omega
     simp only [hne, ↓reduceIte]
-    refine ⟨hc1, by omega, fun hne' => hne'.symm, by simp, by omega, ?_⟩
+    refine ⟨hc1, by omega, fun hne' => hne'.symm, by simp, (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
     exact ⟨by omega, hc1, hct, hc1, hct, by simp⟩
   · simp only [h0, ↓reduceIte]
     by_cases hnew : wm = t + 1
     · simp only [hnew, ↓reduceIte]
-      refine ⟨by omega, by omega, by omega, by omega, by simp, ?_⟩
-      exact ⟨by omega, hc1, by omega, by omega, by omega, by omega⟩
+      refine ⟨by omega, by omega, by omega, (by constructor <;> (intro h; first | exact h.elim | omega)), by simp, ?_⟩
+      exact ⟨by omega, hc1, by omega, by omega, by omega, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
     · simp only [hnew, ↓reduceIte]
       by_cases hl0 : lastW = 0
       · simp only [hl0, ↓reduceIte]
         have hsb := skip_bounds (c := uCur) (x := wm) (t := t) (by omega) (by omega) hc1 hct
         have heq : uPrev = uCur := hiff.mp hl0
-        refine ⟨hsb.1, by omega, fun hne' => (hne' heq).elim, by omega, by omega, ?_⟩
-        exact ⟨by omega, hc1, hct, hsb.1, hsb.2.1, by omega⟩
+        refine ⟨hsb.1, by omega, fun hne' => (hne' heq).elim, (by constructor <;> (intro h; first | exact h.elim | omega)), (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
+        exact ⟨by omega, hc1, hct, hsb.1, hsb.2.1, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
       · simp only [hl0, ↓reduceIte]
         have hne_u : uPrev ≠ uCur := fun h => hl0 (hiff.mpr h)
         have hne_w : wm ≠ lastW := hAdj (by omega)
@@ -169,8 +169,8 @@ theorem stepPhi_props {t lastW uPrev uCur wm : Nat}
           (by omega) (by omega) hne_w (by omega) (by omega)
         have hsb := skip2_bounds (a := uPrev) (b := uCur) (r := unskip lastW wm) (t := t)
           hub.1 (by omega) hp1 hpt hc1 hct hne_u
-        refine ⟨hsb.1, by omega, fun _ => hsb.2.2.1, by omega, by omega, ?_⟩
-        exact ⟨by omega, hc1, hct, hsb.1, hsb.2.1, by omega⟩
+        refine ⟨hsb.1, by omega, fun _ => hsb.2.2.1, (by constructor <;> (intro h; first | exact h.elim | omega)), (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
+        exact ⟨by omega, hc1, hct, hsb.1, hsb.2.1, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
 
 theorem stepPsi_props {t lastW uPrev uCur uNext : Nat}
     (hInv : Inv t lastW uPrev uCur)
@@ -187,21 +187,21 @@ theorem stepPsi_props {t lastW uPrev uCur uNext : Nat}
   · simp only [heq, ↓reduceIte]
     have hne : uCur ≠ t + 2 := by omega
     simp only [hne, ↓reduceIte]
-    refine ⟨by omega, by omega, by simp, by omega, ?_⟩
+    refine ⟨by omega, by omega, by simp, (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
     exact ⟨by omega, hc1, hct, hc1, hct, by simp⟩
   · simp only [heq, ↓reduceIte]
     by_cases hnew : uNext = t + 2
     · simp only [hnew, ↓reduceIte]
-      refine ⟨by omega, by omega, by omega, by simp, ?_⟩
-      exact ⟨by omega, hc1, by omega, by omega, by omega, by omega⟩
+      refine ⟨by omega, by omega, (by constructor <;> (intro h; first | exact h.elim | omega)), by simp, ?_⟩
+      exact ⟨by omega, hc1, by omega, by omega, by omega, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
     · simp only [hnew, ↓reduceIte]
       by_cases hpu : uPrev = uCur
       · simp only [hpu, ↓reduceIte]
         have hl0 : lastW = 0 := hiff.mpr hpu
         have hub := unskip_bounds (c := uCur) (y := uNext) (t := t)
           hu1 (by omega) heq hc1 hct
-        refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-        exact ⟨hub.2, hc1, hct, hu1, by omega, by omega⟩
+        refine ⟨by omega, by omega, (by constructor <;> (intro h; first | exact h.elim | omega)), (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
+        exact ⟨hub.2, hc1, hct, hu1, by omega, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
       · simp only [hpu, ↓reduceIte]
         have hlpos : lastW > 0 := by
           have : lastW ≠ 0 := fun h => hpu (hiff.mp h)
@@ -213,8 +213,8 @@ theorem stepPsi_props {t lastW uPrev uCur uNext : Nat}
         have hsb := skip_bounds (c := lastW) (x := unskip2 uPrev uCur uNext) (t := t - 1)
           hub2.1 (by omega) hlpos (by omega)
         have hsb_le : skip lastW (unskip2 uPrev uCur uNext) ≤ t := by omega
-        refine ⟨by omega, fun _ => hsb.2.2, by omega, by omega, ?_⟩
-        exact ⟨hsb_le, hc1, hct, hu1, by omega, by omega⟩
+        refine ⟨by omega, fun _ => hsb.2.2, (by constructor <;> (intro h; first | exact h.elim | omega)), (by constructor <;> (intro h; first | exact h.elim | omega)), ?_⟩
+        exact ⟨hsb_le, hc1, hct, hu1, by omega, (by constructor <;> (intro h; first | exact h.elim | omega))⟩
 
 theorem stepPsi_stepPhi {t lastW uPrev uCur wm : Nat}
     (hInv : Inv t lastW uPrev uCur)

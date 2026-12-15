@@ -12,32 +12,6 @@ def choose : Nat → Nat → Nat
   | 0, _ + 1 => 0
   | n + 1, k + 1 => choose n k + choose n (k + 1)
 
-theorem choose_self (n : Nat) : choose n n = 1 := by
-  induction n with
-  | zero => rfl
-  | succ n' ih =>
-    simp [choose, ih]
-    have h0 : ∀ m, choose m (m + 1) = 0 := by
-      intro m
-      induction m with
-      | zero => rfl
-      | succ m' ihm => simp [choose, ihm]
-    have h1 : ∀ a b, a < b → choose a b = 0 := by
-      intro a
-      induction a with
-      | zero =>
-        intro b hb
-        cases b with
-        | zero => omega
-        | succ b' => rfl
-      | succ a' iha =>
-        intro b hb
-        cases b with
-        | zero => omega
-        | succ b' =>
-          simp [choose, iha b' (by omega), iha (b' + 1) (by omega)]
-    rw [h1 n' (n' + 1) (by omega)]
-
 theorem choose_eq_zero_of_lt (n k : Nat) (h : n < k) : choose n k = 0 := by
   induction n generalizing k with
   | zero =>
@@ -50,6 +24,12 @@ theorem choose_eq_zero_of_lt (n k : Nat) (h : n < k) : choose n k = 0 := by
     | succ k' =>
       simp [choose, ih k' (by omega), ih (k' + 1) (by omega)]
 
+theorem choose_self (n : Nat) : choose n n = 1 := by
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    simp [choose, ih, choose_eq_zero_of_lt n' (n' + 1) (by omega)]
+
 theorem choose_symm (n : Nat) : ∀ k, k ≤ n → choose n k = choose n (n - k) := by
   induction n with
   | zero =>
@@ -61,11 +41,11 @@ theorem choose_symm (n : Nat) : ∀ k, k ≤ n → choose n k = choose n (n - k)
     intro k hk
     cases k with
     | zero =>
-      simp [choose, choose_self]
+      simp [choose, choose_self, choose_eq_zero_of_lt n' (n' + 1) (by omega)]
     | succ k' =>
       by_cases heq : k' = n'
       · subst heq
-        simp [choose_self, choose]
+        simp [choose_self, choose, choose_eq_zero_of_lt k' (k' + 1) (by omega)]
       · have hlt : k' < n' := by omega
         have hsub : n' + 1 - (k' + 1) = (n' - (k' + 1)) + 1 := by omega
         have hsub2 : n' - (k' + 1) + 1 = n' - k' := by omega
@@ -94,18 +74,19 @@ theorem choose_absorption (n : Nat) :
         | succ m' ihm =>
           simp [choose, ihm]
           omega
-      rw [h1 (n' + 1)]
+      rw [h1 n']
       omega
     | succ k' =>
-      simp only [choose]
+      change (k' + 2) * (choose (n' + 1) (k' + 1) + choose (n' + 1) (k' + 2)) =
+        (n' + 2) * (choose n' k' + choose n' (k' + 1))
       rw [Nat.mul_add]
       have ha : (k' + 1) * choose (n' + 1) (k' + 1) = (n' + 1) * choose n' k' := ih k'
       have hb : (k' + 2) * choose (n' + 1) (k' + 2) = (n' + 1) * choose n' (k' + 1) := ih (k' + 1)
       have hc : (k' + 2) * choose (n' + 1) (k' + 1) =
           (k' + 1) * choose (n' + 1) (k' + 1) + choose (n' + 1) (k' + 1) := by
-        rw [Nat.add_mul, Nat.one_mul]
+        rw [show k' + 2 = (k' + 1) + 1 from rfl, Nat.add_mul, Nat.one_mul]
       rw [hc, ha, hb]
-      rw [Nat.mul_add (n' + 2), Nat.add_mul (n' + 1) 1, Nat.one_mul,
+      rw [show n' + 2 = (n' + 1) + 1 from rfl, Nat.mul_add, Nat.add_mul (n' + 1) 1, Nat.one_mul,
           Nat.add_mul (n' + 1) 1, Nat.one_mul]
       simp only [choose]
       omega
@@ -115,8 +96,7 @@ theorem choose_absorption_compl (m j : Nat) (hj : j ≤ m + 1) :
     (m + 1 - j) * choose (m + 1) j = (m + 1) * choose m j := by
   by_cases heq : j = m + 1
   · subst heq
-    rw [choose_eq_zero_of_lt m (m + 1) (by omega)]
-    omega
+    rw [choose_eq_zero_of_lt m (m + 1) (by omega), Nat.sub_self, Nat.zero_mul, Nat.mul_zero]
   · have hjm : j ≤ m := by omega
     rw [choose_symm (m + 1) j hj, choose_symm m j hjm]
     have hsub : m + 1 - j = (m - j) + 1 := by omega
@@ -160,7 +140,7 @@ theorem L_catalan_identity (m : Nat) :
           | succ c' =>
             induction c' with
             | zero => rw [Nat.mul_one, Nat.mul_one]; exact h1
-            | succ c'' ihc => rw [Nat.mul_succ, Nat.mul_succ]; omega
+            | succ c'' ihc => rw [Nat.mul_succ a (c'' + 1), Nat.mul_succ b (c'' + 1)]; omega
         exact hmul_lt _ _ _ hgt hpos
       omega
     · omega
@@ -202,7 +182,7 @@ theorem R_binomial_equivalence (m j : Nat) (hj : 2 * j ≤ m + 1) :
         | succ c' =>
           induction c' with
           | zero => rw [Nat.mul_one, Nat.mul_one]; exact h1
-          | succ c'' ihc => rw [Nat.mul_succ, Nat.mul_succ]; omega
+          | succ c'' ihc => rw [Nat.mul_succ a (c'' + 1), Nat.mul_succ b (c'' + 1)]; omega
       have hlt := hmul_lt (2 * choose m j) (choose (m + 1) j) (m + 1) hgt (by omega)
       omega
     · omega
@@ -246,6 +226,8 @@ def L_fast (n : Nat) : Nat :=
 
 def R_fast (n c : Nat) : Nat :=
   (2 * fastChoose (n - 2) (c - 1) - fastChoose (n - 1) (c - 1)) * fastChoose n c
+
+set_option maxRecDepth 4000
 
 /-- Sharpness witness at n = 495, c = 240: R(495, 240) > L(495). -/
 theorem sharpness_n495_c240 : L_fast 495 < R_fast 495 240 := by
