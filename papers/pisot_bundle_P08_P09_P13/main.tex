@@ -1,0 +1,252 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title[Root-Free Proofs of Three Pisot Linear Recurrences]{Root-Free, Zero-Float Proofs of Linear Recurrences for the Pisot Sequences $P(4,6)$, $T(3,5)$, and $L(6,10)$}
+
+% TODO: Replace with author name, affiliation, email, and ORCID prior to submission.
+\author{Author Name}
+\address{Affiliation}
+\email{email@institution.edu}
+
+\date{December 12, 2026}
+
+\subjclass[2020]{11B37, 11B39, 11R06, 11Y55}
+\keywords{Pisot sequences, linear recurrences, quadratic defect, Casorati determinant, sum-of-squares Lyapunov function, OEIS}
+
+\begin{document}
+
+\begin{abstract}
+We establish completely elementary, root-free, zero-float proofs of three conjectured linear recurrences for Pisot and generalized Pisot sequences listed in the On-Line Encyclopedia of Integer Sequences (OEIS):
+\begin{enumerate}
+\item $P(4,6)$ (OEIS~A048625): $a(n) = a(n-1) + a(n-3)$ for all $n \ge 3$ (conjectured by Harvey~P.~Dale, 2021);
+\item $T(3,5)$ (OEIS~A018917): $a(n) = P(n+13) - 4$ and $a(n) = a(n-1) + a(n-2) - a(n-4)$ for all $n \ge 4$ (closing conjectures of Barker, Zumkeller, and Berselli);
+\item $L(6,10)$ (OEIS~A048587): $a(n) = 3a(n-1) - 3a(n-2) + 2a(n-3) - a(n-4)$ for all $n \ge 4$ (a limiting ceiling Pisot sequence excluded by the automated framework of Ekhad, Sloane, and Zeilberger).
+\end{enumerate}
+Rather than approximating algebraic roots or bounding floating-point error terms, our unified framework converts each rounding condition into an exact integer quadratic-defect inequality, derives an exact linear recurrence for the defect (using a $+1$ shift and sign-canceling $4$-term identity for $L(6,10)$, and an explicit integer sum-of-squares Lyapunov form for $T(3,5)$), and closes the proof by elementary strong induction. All three proofs are fully formalized and kernel-verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For integers $0 < a_0 < a_1$, the classical Pisot sequences $E(a_0, a_1)$ and $P(a_0, a_1)$ and the generalized (limiting) Pisot sequences $T(a_0, a_1)$ and $L(a_0, a_1)$ are defined recursively for $n \ge 2$ by rounding the quadratic ratio $a(n-1)^2 / a(n-2)$:
+\begin{align*}
+P(a_0, a_1) &: \quad a(n) = \left\lceil \frac{a(n-1)^2}{a(n-2)} - \frac{1}{2} \right\rceil, \\
+T(a_0, a_1) &: \quad a(n) = \left\lceil \frac{a(n-1)^2}{a(n-2)} \right\rceil - 1, \\
+L(a_0, a_1) &: \quad a(n) = \left\lceil \frac{a(n-1)^2}{a(n-2)} \right\rceil.
+\end{align*}
+Boyd~\cite{Boyd1996} famously demonstrated that Pisot sequences can satisfy an apparent linear recurrence for over a thousand terms before diverging (such as $E(10, 219)$, which breaks at $n = 1402$), underscoring the necessity of rigorous proofs. While Ekhad, Sloane, and Zeilberger~\cite{ESZ2016} developed an automated method for proving recurrences of many $E$- and $P$-sequences, their framework relies on real-root approximations and explicitly excludes limiting $L$- and $S$-sequences.
+
+In this paper, we present a unified, completely algebraic, root-free method based on exact integer quadratic defects $D_n = u_n u_{n-2} - u_{n-1}^2$ (or its negation) and prove three open OEIS recurrence conjectures in full: OEIS~A048625 ($P(4,6)$)~\cite{OEIS_A048625}, OEIS~A018917 ($T(3,5)$)~\cite{OEIS_A018917}, and OEIS~A048587 ($L(6,10)$)~\cite{OEIS_A048587}.
+
+\section{The Pisot Sequence $P(4,6)$ (OEIS A048625)}
+
+\begin{theorem}[Conjecture of H.~P.~Dale~\cite{OEIS_A048625}]\label{thm:P46}
+Let $\{a(n)\}_{n \ge 0}$ be the Pisot sequence $P(4, 6)$, defined by $a(0) = 4$, $a(1) = 6$, and $a(n) = \lceil a(n-1)^2 / a(n-2) - 1/2 \rceil$ for $n \ge 2$. Then for all $n \ge 3$,
+\[
+a(n) = a(n-1) + a(n-3),
+\]
+with ordinary generating function $\sum_{n=0}^{\infty} a(n) x^n = \dfrac{4 + 2x + 3x^2}{1 - x - x^3}$.
+\end{theorem}
+
+Define $\{u_n\}_{n \ge 0}$ by $u_0 = 4$, $u_1 = 6$, $u_2 = 9$, and $u_n = u_{n-1} + u_{n-3}$ for $n \ge 3$. Clearly $u_n \ge 4 > 0$ for all $n \ge 0$. For $n \ge 2$, define the integer quadratic defect
+\[
+D_n := u_n u_{n-2} - u_{n-1}^2 \in \Z.
+\]
+For any positive integers $u_{n-2}, u_{n-1}, u_n$, the rounding relation $u_n = \lceil u_{n-1}^2 / u_{n-2} - 1/2 \rceil$ is equivalent to
+\begin{equation}\label{eq:P46_cond}
+-u_{n-2} \le 2 D_n < u_{n-2}.
+\end{equation}
+
+\begin{lemma}\label{lem:P46_rec}
+For every $n \ge 5$, $D_n = D_{n-3} - D_{n-2}$.
+\end{lemma}
+
+\begin{proof}
+Set $x = u_{n-5}$, $y = u_{n-4}$, $z = u_{n-3}$. By the linear recurrence, $u_{n-2} = x + z$, $u_{n-1} = x + y + z$, and $u_n = x + y + 2z$. Direct expansion in $\Z[x, y, z]$ yields
+\[
+D_n = (x + y + 2z)(x + z) - (x + y + z)^2 = (xz - y^2) - (xy + yz - z^2) = D_{n-3} - D_{n-2}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:P46_bound}
+For every $n \ge 4$, $2 |D_n| < u_{n-2}$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $n \ge 4$. The initial terms are $u_0, \dots, u_6 = 4, 6, 9, 13, 19, 28, 41$.
+\begin{itemize}
+\item Base cases: $D_4 = 19 \cdot 9 - 13^2 = 2$ ($2|D_4| = 4 < 9 = u_2$); $D_5 = 28 \cdot 13 - 19^2 = 3$ ($2|D_5| = 6 < 13 = u_3$); $D_6 = 41 \cdot 19 - 28^2 = -5$ ($2|D_6| = 10 < 19 = u_4$).
+\item Inductive step ($n \ge 7$): By Lemma~\ref{lem:P46_rec} and the induction hypothesis at $n - 3 \ge 4$ and $n - 2 \ge 5$,
+\[
+2|D_n| = 2|D_{n-3} - D_{n-2}| \le 2|D_{n-3}| + 2|D_{n-2}| < u_{n-5} + u_{n-4} < u_{n-4} + u_{n-5} + u_{n-6} = u_{n-2},
+\]
+since $u_{n-2} = u_{n-3} + u_{n-5} = u_{n-4} + u_{n-6} + u_{n-5}$ and $u_{n-6} > 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:P46}]
+By strong induction on $n$: $a(0) = 4 = u_0$ and $a(1) = 6 = u_1$. At $n = 2$, $2D_2 = 2(9 \cdot 4 - 36) = 0 \in [-4, 4)$; at $n = 3$, $2D_3 = 2(13 \cdot 6 - 81) = -6 \in [-6, 6)$. For all $n \ge 4$, Lemma~\ref{lem:P46_bound} guarantees~\eqref{eq:P46_cond}, so $a(n) = u_n$. The generating function follows immediately from $u_0 = 4$, $u_1 = 6$, $u_2 = 9$, and $u_n - u_{n-1} - u_{n-3} = 0$ ($n \ge 3$).
+\end{proof}
+
+\section{The Generalized Pisot Sequence $T(3,5)$ (OEIS A018917)}
+
+Let $\{P(k)\}_{k \ge 0}$ denote the Padovan sequence~\cite{OEIS_A000931}, defined by $P(0) = 1$, $P(1) = P(2) = 0$, and $P(k) = P(k-2) + P(k-3)$ for $k \ge 3$.
+
+\begin{theorem}[Conjectures of Barker, Zumkeller, and Berselli~\cite{OEIS_A018917}]\label{thm:T35}
+Let $\{a(n)\}_{n \ge 0}$ be the generalized Pisot sequence $T(3, 5)$ defined by $a(0) = 3$, $a(1) = 5$, and $a(n) = \lceil a(n-1)^2 / a(n-2) \rceil - 1$ for $n \ge 2$. Then:
+\begin{enumerate}
+\item $a(n) = P(n + 13) - 4$ for all $n \ge 0$;
+\item $a(n) = a(n-1) + a(n-2) - a(n-4)$ for all $n \ge 4$, with generating function $\dfrac{3 + 2x - x^3}{(1 - x)(1 - x^2 - x^3)}$;
+\item $a(n) = a(n-1) + P(n + 8)$ for all $n \ge 1$;
+\item Prepending $1$ to $\{a(n)\}_{n \ge 0}$ yields OEIS~A167385~\cite{OEIS_A167385}.
+\end{enumerate}
+\end{theorem}
+
+Set $u_n := P(n + 13)$ ($u_0 = 7$, $u_1 = 9$, $u_2 = 12$, $u_n = u_{n-2} + u_{n-3}$ for $n \ge 3$), $b_n := u_n - 4$,
+\[
+D_n := b_{n-1}^2 - b_n b_{n-2}, \qquad C_n := u_{n-1}^2 - u_n u_{n-2}, \qquad w_n := u_n - 2u_{n-1} + u_{n-2}.
+\]
+The defining condition $b_n = \lceil b_{n-1}^2 / b_{n-2} \rceil - 1$ is equivalent to
+\begin{equation}\label{eq:T35_cond}
+0 < D_n \le b_{n-2}.
+\end{equation}
+
+\begin{lemma}[Exact Identities and Sum-of-Squares Lyapunov Form]\label{lem:T35_sos}
+\begin{enumerate}
+\item For all $n \ge 2$, $D_n = C_n + 4w_n$. For all $n \ge 5$, $w_n = w_{n-2} + w_{n-3}$ and $C_n = -C_{n-1} + C_{n-3}$.
+\item Define the quadratic form
+\[
+Q(x, y, z) := 5x^2 + 3y^2 + 4z^2 + 2xy - 6xz - 4yz.
+\]
+Then identically in $\Z[x, y, z]$,
+\begin{align}
+8\,Q(x, y, z) &= 2(4z - 3x - 2y)^2 + (4y - x)^2 + 21x^2, \label{eq:sos1} \\
+6\bigl(3\,Q(x, y, z) - 2\,Q(-x + z, x, y)\bigr) &= 2(3x + y - z)^2 + (2y + z)^2 + 9z^2. \label{eq:sos2}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All identities follow by direct polynomial expansion: for (1), $D_n = (u_{n-1}-4)^2 - (u_n-4)(u_{n-2}-4) = C_n + 4(u_n - 2u_{n-1} + u_{n-2})$, $w_n$ inherits the Padovan recurrence by linearity, and writing $(u_{n-5}, u_{n-4}, u_{n-3}) = (x, y, z)$ gives $u_{n-2} = x + y$, $u_{n-1} = y + z$, $u_n = x + y + z$, whence $C_n + C_{n-1} - C_{n-3} = 0$. Identities~\eqref{eq:sos1} and~\eqref{eq:sos2} are immediate upon expanding both sides in $\Z[x, y, z]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:T35}]
+By~\eqref{eq:sos1}, $x^2 \le \frac{8}{21} Q(x, y, z)$ for all $x, y, z \in \Z$. Set $q_n := Q(C_n, C_{n-1}, C_{n-2})$ for $n \ge 4$. By Lemma~\ref{lem:T35_sos}(1) and~\eqref{eq:sos2}, $2 q_n \le 3 q_{n-1}$ for all $n \ge 5$, so $q_n \le (3/2)^{n-10} q_{10}$ for all $n \ge 10$. Computing directly gives $(C_{10}, C_9, C_8) = (-14, 11, -4)$ and $q_{10} = Q(-14, 11, -4) = 939$, hence
+\[
+C_n^2 \le \frac{8}{21} \cdot 939 \left(\frac{3}{2}\right)^{n-10} = \frac{2504}{7} \left(\frac{3}{2}\right)^{n-10} \qquad (n \ge 10).
+\]
+
+On the other hand, $w_{10} = 7$, $w_{11} = 9$, $w_{12} = 12$. Since $(13/10)^3 = 2197/1000 < 2300/1000 = 13/10 + 1$, strong induction on $w_n = w_{n-2} + w_{n-3}$ gives $w_n \ge 6 (13/10)^{n-10}$ for all $n \ge 10$. Because $169/100 > 3/2$ and $16 \cdot 36 = 576 > 2504/7$, we obtain
+\[
+(4 w_n)^2 \ge 576 \left(\frac{169}{100}\right)^{n-10} > \frac{2504}{7} \left(\frac{3}{2}\right)^{n-10} \ge C_n^2 \qquad (n \ge 10),
+\]
+and therefore $|C_n| < 4 w_n$ for all $n \ge 10$.
+
+Next, set $g_n := u_{n-2} - 8 w_n$. Since $g_n = g_{n-2} + g_{n-3}$ for $n \ge 5$ and $(g_7, g_8, g_9) = (4, 5, 9)$, induction yields $g_n \ge 4$ for all $n \ge 7$, i.e., $8 w_n \le u_{n-2} - 4 = b_{n-2}$. Combining this with $|C_n| < 4 w_n$ gives, for all $n \ge 10$,
+\[
+0 < 4 w_n - |C_n| \le C_n + 4 w_n = D_n \le 4 w_n + |C_n| < 8 w_n \le b_{n-2},
+\]
+verifying~\eqref{eq:T35_cond} for all $n \ge 10$.
+
+For the remaining finite cases $2 \le n \le 9$, direct calculation yields
+\[
+(D_2, \dots, D_9) = (1, 4, 8, 1, 15, 9, 12, 31), \qquad (b_0, \dots, b_7) = (3, 5, 8, 12, 17, 24, 33, 45),
+\]
+satisfying $0 < D_n \le b_{n-2}$ in every case. By strong induction, $a(n) = b_n = P(n + 13) - 4$ for all $n \ge 0$, proving~(1). Parts~(2)--(4) follow immediately from the Padovan recurrence: $a(n) - a(n-1) = P(n+13) - P(n+12) = P(n+8)$ (since $P(k) - P(k-1) = P(k-5)$), and $a(n) - a(n-2) - a(n-3) = 4$ gives $a(n) - a(n-1) - a(n-2) + a(n-4) = 0$ for $n \ge 4$.
+\end{proof}
+
+\section{The Limiting Pisot Sequence $L(6,10)$ (OEIS A048587)}
+
+\begin{theorem}[OEIS A048587 Conjecture~\cite{OEIS_A048587}]\label{thm:L610}
+Let $\{a(n)\}_{n \ge 0}$ be the Pisot sequence $L(6, 10)$ defined by $a(0) = 6$, $a(1) = 10$, and $a(n) = \lceil a(n-1)^2 / a(n-2) \rceil$ for $n \ge 2$. Then for all $n \ge 4$,
+\[
+a(n) = 3a(n-1) - 3a(n-2) + 2a(n-3) - a(n-4),
+\]
+with ordinary generating function $\sum_{n=0}^{\infty} a(n) x^n = \dfrac{6 - 8x + 5x^2 - 4x^3}{(1 - x)(1 - 2x + x^2 - x^3)}$.
+\end{theorem}
+
+Define $\{u_n\}_{n \ge 0}$ by $u_0 = 6$, $u_1 = 10$, $u_2 = 17$, $u_3 = 29$, and $u_n = 3u_{n-1} - 3u_{n-2} + 2u_{n-3} - u_{n-4}$ for $n \ge 4$. Set $w_n := u_n - 1$ and $g_k := w_k - w_{k-1}$ ($k \ge 1$).
+
+\begin{lemma}[Order-3 Reduction and Difference Growth]\label{lem:L610_growth}
+\begin{enumerate}
+\item For all $n \ge 3$, $w_n = 2w_{n-1} - w_{n-2} + w_{n-3}$.
+\item For all $k \ge 1$, $w_k > 0$, $g_k > 0$, and $g_k < w_{k-1}$; for all $k \ge 2$, $g_k > g_{k-1}$.
+\item For all $k \ge 5$, $g_k > g_{k-2} + g_{k-3} + g_{k-4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $C_n := u_n - 2u_{n-1} + u_{n-2} - u_{n-3}$ ($n \ge 3$). The $4$th-order recurrence says precisely $C_n - C_{n-1} = 0$ for all $n \ge 4$, so $C_n = C_3 = 29 - 34 + 10 - 6 = -1$. Substituting $u_k = w_k + 1$ gives $w_n - 2w_{n-1} + w_{n-2} - w_{n-3} = C_n + 1 = 0$.
+
+(2) From~(1), $g_k = g_{k-1} + w_{k-3}$ for all $k \ge 3$. Initial values are $w_0, w_1, w_2 = 5, 9, 16$ and $g_1, g_2 = 4, 7$. Induction immediately yields $w_k > 0$ and $g_k > g_{k-1} > 0$. Moreover, $g_k - w_{k-1} = w_k - 2w_{k-1} = -w_{k-2} + w_{k-3} = -g_{k-2} < 0$ for $k \ge 3$ (and holds directly for $k = 1, 2$ since $4 < 5$ and $7 < 9$).
+
+(3) By linearity, $g_k = 2g_{k-1} - g_{k-2} + g_{k-3}$ for $k \ge 4$. Substituting $g_{k-1} = 2g_{k-2} - g_{k-3} + g_{k-4}$ ($k \ge 5$) gives
+\[
+g_k - (g_{k-2} + g_{k-3} + g_{k-4}) = 2g_{k-2} - 2g_{k-3} + g_{k-4} = 2(g_{k-2} - g_{k-3}) + g_{k-4} > 0. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Sign-Canceling $4$-Term Defect Identity and Contraction]\label{lem:L610_defect}
+Define $D_n := w_n w_{n-2} - w_{n-1}^2$ ($n \ge 2$). Then:
+\begin{enumerate}
+\item $u_n u_{n-2} - u_{n-1}^2 = D_n + w_{n-3}$ for all $n \ge 3$.
+\item $D_n = D_{n-1} - 2D_{n-2} + D_{n-3}$ for all $n \ge 5$, and consequently
+\[
+D_n = -D_{n-2} - D_{n-3} + D_{n-4} \qquad (n \ge 6).
+\]
+\item $|D_n| < g_{n-2}$ for all $n \ge 4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Using $u_k = w_k + 1$ and Lemma~\ref{lem:L610_growth}(1),
+\[
+u_n u_{n-2} - u_{n-1}^2 = D_n + (w_n - 2w_{n-1} + w_{n-2}) = D_n + w_{n-3}.
+\]
+
+(2) Write $(x, y, z) = (w_{n-5}, w_{n-4}, w_{n-3})$. By Lemma~\ref{lem:L610_growth}(1), $w_{n-2} = 2z - y + x$, $w_{n-1} = 3z - y + 2x$, and $w_n = 5z - 2y + 3x$. Direct expansion in $\Z[x, y, z]$ confirms $D_n - (D_{n-1} - 2D_{n-2} + D_{n-3}) = 0$. Adding the shifted identity $D_{n-1} = D_{n-2} - 2D_{n-3} + D_{n-4}$ ($n \ge 6$) cancels $D_{n-1}$ and yields $D_n = -D_{n-2} - D_{n-3} + D_{n-4}$.
+
+(3) Strong induction on $n \ge 4$. Initial values are $(w_0, \dots, w_7) = (5, 9, 16, 28, 49, 86, 151, 265)$ and $(g_2, \dots, g_5) = (7, 12, 21, 37)$, giving the four base cases:
+\[
+|D_4| = 0 < 7 = g_2, \quad |D_5| = 7 < 12 = g_3, \quad |D_6| = 3 < 21 = g_4, \quad |D_7| = 11 < 37 = g_5.
+\]
+For $n \ge 8$, part~(2), the induction hypothesis, and Lemma~\ref{lem:L610_growth}(3) yield
+\[
+|D_n| \le |D_{n-2}| + |D_{n-3}| + |D_{n-4}| < g_{n-4} + g_{n-5} + g_{n-6} < g_{n-2}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:L610}]
+The ceiling condition $u_n = \lceil u_{n-1}^2 / u_{n-2} \rceil$ is equivalent to $0 \le u_n u_{n-2} - u_{n-1}^2 < u_{n-2}$. Base cases $n = 0, 1$ hold by definition; at $n = 2$, $17 \cdot 6 - 10^2 = 2 \in [0, 6)$; at $n = 3$, $29 \cdot 10 - 17^2 = 1 \in [0, 10)$. For $n \ge 4$, Lemma~\ref{lem:L610_defect}(1) rewrites the ceiling condition as
+\[
+-w_{n-3} \le D_n < u_{n-2} - w_{n-3} = w_{n-2} - w_{n-3} + 1 = g_{n-2} + 1.
+\]
+By Lemma~\ref{lem:L610_growth}(2) ($g_{n-2} < w_{n-3}$) and Lemma~\ref{lem:L610_defect}(3) ($|D_n| < g_{n-2}$), we have
+\[
+-w_{n-3} < -g_{n-2} < D_n < g_{n-2} < g_{n-2} + 1.
+\]
+Hence $a(n) = u_n$ for all $n \ge 0$ by strong induction. Multiplying $\sum_{n=0}^{\infty} a(n) x^n$ by $(1 - x)(1 - 2x + x^2 - x^3) = 1 - 3x + 3x^2 - 2x^3 + x^4$ yields $6 - 8x + 5x^2 - 4x^3$.
+\end{proof}
+
+\begin{remark}[Lean~4 Formal Verification]
+Because every step in Theorems~\ref{thm:P46}, \ref{thm:T35}, and~\ref{thm:L610} uses exclusively exact integer identities and elementary induction (zero real numbers, zero floating-point approximations), all three theorems have been completely formalized and kernel-verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}) in \texttt{lean/P08\_OEIS\_A048625.lean}, \texttt{lean/P09\_OEIS\_A018917.lean}, and \texttt{lean/P13\_OEIS\_A048587.lean}.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

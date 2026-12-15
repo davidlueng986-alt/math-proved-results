@@ -57,19 +57,7 @@ theorem pk_lt_last (k i : Nat) (hk : k ≥ 5) (hi : i + 1 < k) :
 theorem pk_injective (k i j : Nat) (hk : k ≥ 5) (hi : i < k) (hj : j < k)
     (heq : pk k i = pk k j) : i = j := by
   unfold pk at heq
-  split at heq <;> split at heq <;> try omega
-  · split at heq <;> try omega
-    split at heq <;> omega
-  · split at heq <;> try omega
-    · split at heq <;> try omega
-      split at heq <;> omega
-    · split at heq <;> omega
-  · split at heq <;> try omega
-    · split at heq <;> try omega
-      split at heq <;> omega
-    · split at heq <;> try omega
-      · split at heq <;> omega
-      · split at heq <;> omega
+  repeat (first | omega | split at heq)
 
 /-- Two occurrences of p_k shifted by d (1 <= d < k) are order-compatible on their overlap. -/
 def OverlapCompatible (k d : Nat) : Prop :=
@@ -124,7 +112,7 @@ theorem pk_exact_overlap_shifts (k d : Nat) (hk : k ≥ 5) :
       have : i = 0 := by omega
       have : j = 0 := by omega
       subst_vars
-      exact Iff.rfl
+      simp [Nat.lt_irrefl]
 
 /-- Shift list (stored newest-shift-first) where every shift is k - 2 or k - 1. -/
 def ValidShifts (k : Nat) : List Nat → Prop
@@ -170,23 +158,23 @@ theorem clusterRank_bounds (k : Nat) (hk : k ≥ 5) :
         rcases hd with rfl | rfl
         · simp only [↓reduceIte]
           have hpk : 3 ≤ pk k (i - clusterLen k ds + 2) ∧ pk k (i - clusterLen k ds + 2) ≤ k := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           omega
         · have hne : k - 1 ≠ k - 2 := by omega
           simp only [hne, ↓reduceIte]
           have hpk : 2 ≤ pk k (i - clusterLen k ds + 1) ∧ pk k (i - clusterLen k ds + 1) ≤ k := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           omega
     · have hnot : ¬ (clusterLen k ds + d - 1 < clusterLen k ds) := by omega
       simp only [hnot, ↓reduceIte]
       rcases hd with rfl | rfl
       · simp only [↓reduceIte]
         have hidx : clusterLen k ds + (k - 2) - 1 - clusterLen k ds + 2 = k - 1 := by omega
-        rw [hidx, pk_last k hk]; omega
+        rw [hidx, pk_last k hk]; try omega
       · have hne : k - 1 ≠ k - 2 := by omega
         simp only [hne, ↓reduceIte]
         have hidx : clusterLen k ds + (k - 1) - 1 - clusterLen k ds + 1 = k - 1 := by omega
-        rw [hidx, pk_last k hk]; omega
+        rw [hidx, pk_last k hk]; try omega
     · intro i hi
       by_cases h : i < clusterLen k ds
       · simp only [h, ↓reduceIte]
@@ -238,7 +226,7 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
         rcases hd with rfl | rfl
         · simp only [↓reduceIte]
           have hpk_j : 3 ≤ pk k (j - clusterLen k ds + 2) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpk_1 : pk k 1 = 2 := by unfold pk; split <;> omega
           have hst1 : clusterLen k ds + (k - 2) - k + 1 = clusterLen k ds - 1 := by omega
           have hstj : clusterLen k ds + (k - 2) - k + (j - clusterLen k ds + 2) = j := by omega
@@ -248,7 +236,7 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
         · have hne : k - 1 ≠ k - 2 := by omega
           simp only [hne, ↓reduceIte]
           have hpk_j : 2 ≤ pk k (j - clusterLen k ds + 1) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpk_0 : pk k 0 = 1 := by unfold pk; split <;> omega
           have hst0 : clusterLen k ds + (k - 1) - k + 0 = clusterLen k ds - 1 := by omega
           have hstj : clusterLen k ds + (k - 1) - k + (j - clusterLen k ds + 1) = j := by omega
@@ -266,7 +254,7 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
         rcases hd with rfl | rfl
         · simp only [↓reduceIte]
           have hpk_i : 3 ≤ pk k (i - clusterLen k ds + 2) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpk_1 : pk k 1 = 2 := by unfold pk; split <;> omega
           have hst1 : clusterLen k ds + (k - 2) - k + 1 = clusterLen k ds - 1 := by omega
           have hsti : clusterLen k ds + (k - 2) - k + (i - clusterLen k ds + 2) = i := by omega
@@ -276,7 +264,7 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
         · have hne : k - 1 ≠ k - 2 := by omega
           simp only [hne, ↓reduceIte]
           have hpk_i : 2 ≤ pk k (i - clusterLen k ds + 1) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpk_0 : pk k 0 = 1 := by unfold pk; split <;> omega
           have hst0 : clusterLen k ds + (k - 1) - k + 0 = clusterLen k ds - 1 := by omega
           have hsti : clusterLen k ds + (k - 1) - k + (i - clusterLen k ds + 1) = i := by omega
@@ -291,9 +279,9 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
           have hloc := hRlast (i - clusterLen k ds + 2) (j - clusterLen k ds + 2) (by omega) (by omega)
           rw [hsti, hstj] at hloc
           have hpi : 3 ≤ pk k (i - clusterLen k ds + 2) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpj : 3 ≤ pk k (j - clusterLen k ds + 2) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           rw [hloc]; constructor <;> intro _ <;> omega
         · have hne : k - 1 ≠ k - 2 := by omega
           simp only [hne, ↓reduceIte]
@@ -302,9 +290,9 @@ theorem cluster_total_order_rigidity (k : Nat) (hk : k ≥ 5) :
           have hloc := hRlast (i - clusterLen k ds + 1) (j - clusterLen k ds + 1) (by omega) (by omega)
           rw [hsti, hstj] at hloc
           have hpi : 2 ≤ pk k (i - clusterLen k ds + 1) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           have hpj : 2 ≤ pk k (j - clusterLen k ds + 1) := by
-            unfold pk; split <;> try omega; split <;> try omega; split <;> omega
+            unfold pk; repeat (first | omega | split)
           rw [hloc]; constructor <;> intro _ <;> omega
 
 /-- Kernel-verified `decide` check for the minimal counterexample p_5 = (1, 2, 4, 3, 5). -/

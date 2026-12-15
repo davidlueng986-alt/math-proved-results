@@ -55,7 +55,7 @@ def powZ (a : Int) : Nat → Int
 
 private theorem powZ_pos {a : Int} (ha : 0 < a) (k : Nat) : 0 < powZ a k := by
   induction k with
-  | zero => decide
+  | zero => simp [powZ]
   | succ m ih => exact Int.mul_pos ha ih
 
 private theorem powZ_mul (a b : Int) (k : Nat) : powZ (a * b) k = powZ a k * powZ b k := by
@@ -90,7 +90,7 @@ private theorem powZ_mono {a b : Int} (ha : 0 ≤ a) (hab : a ≤ b) (k : Nat) :
       have hb : 0 ≤ b := by omega
       clear ih
       induction m with
-      | zero => decide
+      | zero => simp [powZ]
       | succ j ihj => exact Int.mul_nonneg hb ihj
     have h1 : a * powZ a m ≤ a * powZ b m := int_mul_le_left ha ih
     have h2 : a * powZ b m ≤ b * powZ b m := int_mul_le_right hbm hab
@@ -169,10 +169,10 @@ theorem b_cast (n : Nat) : (b n : Int) = (u n : Int) - 4 := by
 theorem D_eq (n : Nat) : D n = C n + 4 * w n := by
   unfold D C w
   rw [b_cast (n + 1), b_cast (n + 2), b_cast n]
-  set x : Int := (u n : Int)
-  set y : Int := (u (n + 1) : Int)
-  set z : Int := (u (n + 2) : Int)
-  rw [Int.sub_mul, Int.sub_mul, Int.mul_sub, Int.mul_sub, Int.mul_sub, Int.mul_sub]
+  generalize (u n : Int) = x
+  generalize (u (n + 1) : Int) = y
+  generalize (u (n + 2) : Int) = z
+  simp only [Int.sub_mul, Int.mul_sub]
   omega
 
 /-- Exact Casorati recurrence: C(n + 3) = -C(n + 2) + C(n). -/
@@ -182,23 +182,26 @@ theorem C_rec (n : Nat) : C (n + 3) = -C (n + 2) + C n := by
     have := u_rec n
     omega
   have h4 : (u (n + 4) : Int) = 0 * (u n : Int) + 1 * (u (n + 1) : Int) + 1 * (u (n + 2) : Int) := by
-    have := u_rec (n + 1)
+    have h := u_rec (n + 1)
+    simp only [Nat.add_assoc, Nat.reduceAdd] at h
     omega
   have h5 : (u (n + 5) : Int) = 1 * (u n : Int) + 1 * (u (n + 1) : Int) + 1 * (u (n + 2) : Int) := by
-    have := u_rec (n + 2)
-    have := u_rec n
+    have h1 := u_rec (n + 2)
+    have h2 := u_rec n
+    simp only [Nat.add_assoc, Nat.reduceAdd] at h1 h2
     omega
+  simp only [Nat.add_assoc, Nat.reduceAdd]
   rw [h5, h4, h3]
-  set x : Int := (u n : Int)
-  set y : Int := (u (n + 1) : Int)
-  set z : Int := (u (n + 2) : Int)
+  generalize (u n : Int) = x
+  generalize (u (n + 1) : Int) = y
+  generalize (u (n + 2) : Int) = z
   have e1 := mul_lin3 0 1 1 0 1 1 x y z
   have e2 := mul_lin3 1 1 1 1 1 0 x y z
   have e3 := mul_lin3 1 1 0 1 1 0 x y z
   have e4 := mul_lin3 0 1 1 0 0 1 x y z
   have hz : (0 * x + 0 * y + 1 * z) = z := by omega
   rw [hz] at e4
-  rw [e1, e2, e3, e4]
+  rw [e1, e2, e3, e4, Int.mul_comm z x]
   omega
 
 theorem w_rec (n : Nat) : w (n + 3) = w (n + 1) + w n := by
@@ -206,6 +209,7 @@ theorem w_rec (n : Nat) : w (n + 3) = w (n + 1) + w n := by
   have h1 := u_rec (n + 2)
   have h2 := u_rec (n + 1)
   have h3 := u_rec n
+  simp only [Nat.add_assoc, Nat.reduceAdd] at h1 h2 h3 ⊢
   omega
 
 theorem g_rec (n : Nat) : g (n + 3) = g (n + 1) + g n := by
@@ -220,7 +224,8 @@ private theorem g_ge_4_aux (k : Nat) :
   | zero => exact ⟨by decide, by decide, by decide⟩
   | succ m ih =>
     refine ⟨ih.2.1, ih.2.2, ?_⟩
-    rw [g_rec (m + 5)]
+    have hg := g_rec (m + 5)
+    simp only [Nat.add_assoc, Nat.reduceAdd] at ih hg ⊢
     omega
 
 theorem g_ge_4 (k : Nat) : 4 ≤ g (k + 5) := (g_ge_4_aux k).1
@@ -273,6 +278,7 @@ theorem Q_bound (k : Nat) :
                   3 * (powZ 2 m * Q (C (m + 8)) (C (m + 7)) (C (m + 6))) := by
       rw [← Int.mul_assoc, Int.mul_comm (powZ 2 m) 3, Int.mul_assoc]
     have rhs_eq : 3 * powZ 3 m * 939 = 3 * (powZ 3 m * 939) := Int.mul_assoc 3 (powZ 3 m) 939
+    simp only [Nat.add_assoc, Nat.reduceAdd] at *
     omega
 
 /-- Exponential lower bound on w(k + 8): 6 * 13^k <= 10^k * w(k + 8). -/
@@ -294,13 +300,14 @@ private theorem w_lower_aux (k : Nat) :
     have h13pos : 0 < powZ 13 m := powZ_pos (by decide) m
     have hA : 6 * powZ 13 m ≤ powZ 10 m * w (m + 8) := ih.1
     have hB : 6 * (13 * powZ 13 m) ≤ (10 * powZ 10 m) * w (m + 9) := ih.2.1
+    simp only [Nat.add_assoc, Nat.reduceAdd]
     rw [hw, h10_3, h13_3, Int.mul_add]
     have hB' : 100 * (6 * (13 * powZ 13 m)) ≤ 100 * ((10 * powZ 10 m) * w (m + 9)) :=
       int_mul_le_left (by decide) hB
     have hA' : 1000 * (6 * powZ 13 m) ≤ 1000 * (powZ 10 m * w (m + 8)) :=
       int_mul_le_left (by decide) hA
     have e1 : 1000 * powZ 10 m * w (m + 9) = 100 * ((10 * powZ 10 m) * w (m + 9)) := by
-      rw [← Int.mul_assoc 100 (10 * powZ 10 m), ← Int.mul_assoc 100 10 (powZ 10 m)]
+      rw [← Int.mul_assoc 100 (10 * powZ 10 m), ← Int.mul_assoc 100 10 (powZ 10 m)]; rfl
     have e2 : 1000 * powZ 10 m * w (m + 8) = 1000 * (powZ 10 m * w (m + 8)) :=
       Int.mul_assoc 1000 (powZ 10 m) (w (m + 8))
     omega
@@ -315,11 +322,12 @@ theorem C_dominated (k : Nat) :
   have h2pos : 0 < powZ 2 k := powZ_pos (by decide) k
   have hw := w_lower k
   have hw_pos : 0 < w (k + 8) := by
-    by_contra hle
-    have hle' : w (k + 8) ≤ 0 := by omega
-    have hmul : powZ 10 k * w (k + 8) ≤ powZ 10 k * 0 := int_mul_le_left (Int.le_of_lt h10pos) hle'
-    rw [Int.mul_zero] at hmul
-    omega
+    by_cases hpos : 0 < w (k + 8)
+    · exact hpos
+    · have hle' : w (k + 8) ≤ 0 := by omega
+      have hmul : powZ 10 k * w (k + 8) ≤ powZ 10 k * 0 := int_mul_le_left (Int.le_of_lt h10pos) hle'
+      rw [Int.mul_zero] at hmul
+      omega
   have hQlow := Q_lower (C (k + 8)) (C (k + 7)) (C (k + 6))
   have hQbd := Q_bound k
   have hC1 : powZ 2 k * (21 * (C (k + 8) * C (k + 8))) ≤ powZ 2 k * (8 * Q (C (k + 8)) (C (k + 7)) (C (k + 6))) :=
@@ -333,7 +341,7 @@ theorem C_dominated (k : Nat) :
               8 * (powZ 2 k * Q (C (k + 8)) (C (k + 7)) (C (k + 6))) := by
       rw [← Int.mul_assoc, Int.mul_comm (powZ 2 k) 8, Int.mul_assoc]
     have e3 : 8 * (powZ 3 k * 939) = 7512 * powZ 3 k := by
-      rw [Int.mul_comm (powZ 3 k) 939, ← Int.mul_assoc]
+      rw [Int.mul_comm (powZ 3 k) 939, ← Int.mul_assoc]; rfl
     omega
   have h100pos : 0 < powZ 100 k := powZ_pos (by decide) k
   have hC_full : powZ 100 k * (21 * (powZ 2 k * (C (k + 8) * C (k + 8)))) ≤
@@ -366,7 +374,7 @@ theorem C_dominated (k : Nat) :
                  powZ 100 k * (21 * (powZ 2 k * ((4 * w (k + 8)) * (4 * w (k + 8))))) := by
     have hmul := int_mul_le_left (by omega : 0 ≤ 21 * powZ 2 k) hWsq'
     have eL : (21 * powZ 2 k) * (576 * powZ 169 k) = 12096 * powZ 338 k := by
-      rw [mul_pair 21 (powZ 2 k) 576 (powZ 169 k), ← h338eq]
+      rw [mul_pair 21 (powZ 2 k) 576 (powZ 169 k), ← h338eq]; rfl
     have eR : (21 * powZ 2 k) * (powZ 100 k * ((4 * w (k + 8)) * (4 * w (k + 8)))) =
               powZ 100 k * (21 * (powZ 2 k * ((4 * w (k + 8)) * (4 * w (k + 8))))) := by
       calc (21 * powZ 2 k) * (powZ 100 k * ((4 * w (k + 8)) * (4 * w (k + 8))))
@@ -381,27 +389,30 @@ theorem C_dominated (k : Nat) :
                  powZ 100 k * (21 * (powZ 2 k * ((4 * w (k + 8)) * (4 * w (k + 8))))) := by
     omega
   have hsq_lt : C (k + 8) * C (k + 8) < (4 * w (k + 8)) * (4 * w (k + 8)) := by
-    by_contra hge
-    have hge' : (4 * w (k + 8)) * (4 * w (k + 8)) ≤ C (k + 8) * C (k + 8) := by omega
-    have m1 := int_mul_le_left (Int.le_of_lt h2pos) hge'
-    have m2 := int_mul_le_left (by decide : (0 : Int) ≤ 21) m1
-    have m3 := int_mul_le_left (Int.le_of_lt h100pos) m2
-    omega
+    by_cases hlt : C (k + 8) * C (k + 8) < (4 * w (k + 8)) * (4 * w (k + 8))
+    · exact hlt
+    · have hge' : (4 * w (k + 8)) * (4 * w (k + 8)) ≤ C (k + 8) * C (k + 8) := by omega
+      have m1 := int_mul_le_left (Int.le_of_lt h2pos) hge'
+      have m2 := int_mul_le_left (by decide : (0 : Int) ≤ 21) m1
+      have m3 := int_mul_le_left (Int.le_of_lt h100pos) m2
+      omega
   constructor
-  · by_contra hle
-    have hle' : 4 * w (k + 8) ≤ -C (k + 8) := by omega
-    have hnonneg : 0 ≤ 4 * w (k + 8) := by omega
-    have h1 := int_mul_le_left hnonneg hle'
-    have h2 := int_mul_le_right (by omega : 0 ≤ -C (k + 8)) hle'
-    have hneg : (-C (k + 8)) * (-C (k + 8)) = C (k + 8) * C (k + 8) := by
-      rw [Int.neg_mul, Int.mul_neg, Int.neg_neg]
-    omega
-  · by_contra hge
-    have hge' : 4 * w (k + 8) ≤ C (k + 8) := by omega
-    have hnonneg : 0 ≤ 4 * w (k + 8) := by omega
-    have h1 := int_mul_le_left hnonneg hge'
-    have h2 := int_mul_le_right (by omega : 0 ≤ C (k + 8)) hge'
-    omega
+  · by_cases hlt : -(4 * w (k + 8)) < C (k + 8)
+    · exact hlt
+    · have hle' : 4 * w (k + 8) ≤ -C (k + 8) := by omega
+      have hnonneg : 0 ≤ 4 * w (k + 8) := by omega
+      have h1 := int_mul_le_left hnonneg hle'
+      have h2 := int_mul_le_right (by omega : 0 ≤ -C (k + 8)) hle'
+      have hneg : (-C (k + 8)) * (-C (k + 8)) = C (k + 8) * C (k + 8) := by
+        rw [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+      omega
+  · by_cases hlt : C (k + 8) < 4 * w (k + 8)
+    · exact hlt
+    · have hge' : 4 * w (k + 8) ≤ C (k + 8) := by omega
+      have hnonneg : 0 ≤ 4 * w (k + 8) := by omega
+      have h1 := int_mul_le_left hnonneg hge'
+      have h2 := int_mul_le_right (by omega : 0 ≤ C (k + 8)) hge'
+      omega
 
 /-- Discrepancy window 0 < D(n) <= b(n) for all n : Nat. -/
 theorem D_bound (n : Nat) : 0 < D n ∧ D n ≤ (b n : Int) := by
@@ -462,6 +473,7 @@ theorem barker_recurrence (n : Nat) : a (n + 4) + a n = a (n + 3) + a (n + 2) :=
   have g3 := u_ge_7 (n + 3)
   have g4 := u_ge_7 (n + 4)
   unfold b
+  simp only [Nat.add_assoc, Nat.reduceAdd] at *
   omega
 
 end P09_OEIS_A018917

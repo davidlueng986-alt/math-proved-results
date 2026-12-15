@@ -124,11 +124,8 @@ theorem involution_fixedCount_mod_two {α : Type} [DecidableEq α]
           have hfy_in : f y ∈ x :: xs := hclosed y (List.Mem.tail _ hy)
           cases hfy_in with
           | head =>
-            have hyx : y = x := by
-              have h1 := congrArg f ‹f y = x›
-              rw [hinv y, hfx] at h1
-              exact h1
-            exact absurd (hyx ▸ hy) hx_not
+            have hy_eq : y = f y := (hinv y).symm.trans hfx
+            exact absurd (hy_eq ▸ hy) hx_not
           | tail _ h' => exact h'
         have hlt : xs.length < m := by
           simp only [List.length] at hlen
@@ -139,9 +136,9 @@ theorem involution_fixedCount_mod_two {α : Type} [DecidableEq α]
       | isFalse hfx =>
         have hfx_in : f x ∈ x :: xs := hclosed x (List.Mem.head _)
         have hfx_xs : f x ∈ xs := by
-          cases hfx_in with
-          | head => exact absurd rfl hfx
-          | tail _ h' => exact h'
+          rcases List.mem_cons.mp hfx_in with heq | h'
+          · exact absurd heq hfx
+          · exact h'
         let xs' := eraseOne (f x) xs
         have hlen_xs' : xs'.length + 1 = xs.length :=
           length_eraseOne_of_mem (f x) xs hfx_xs
@@ -150,8 +147,11 @@ theorem involution_fixedCount_mod_two {α : Type} [DecidableEq α]
           intro y hy
           have hy_xs : y ∈ xs := mem_of_mem_eraseOne (f x) y xs hy
           have hy_ne_x : y ≠ x := fun heq => hx_not (heq ▸ hy_xs)
-          have hy_ne_fx : y ≠ f x := fun heq =>
-            not_mem_eraseOne_of_noDup (f x) xs hnd_xs (heq ▸ hy)
+          have hy_ne_fx : y ≠ f x := by
+            intro heq
+            dsimp only [xs'] at hy
+            rw [← heq] at hy
+            exact not_mem_eraseOne_of_noDup y xs hnd_xs hy
           have hfy_in : f y ∈ x :: xs := hclosed y (List.Mem.tail _ hy_xs)
           have hfy_ne_x : f y ≠ x := by
             intro heq
@@ -246,12 +246,10 @@ theorem noDup_map_inj {α β : Type} (g : α → β) (hinj : ∀ a b, g a = g b 
         induction xs with
         | nil => cases hm
         | cons y ys ihy =>
-          cases hm with
-          | head =>
-            have := hinj a y ‹g a = g y›
-            rw [this]
+          rcases List.mem_cons.mp hm with heq | h'
+          · rw [hinj a y heq]
             exact List.Mem.head _
-          | tail _ h' => exact List.Mem.tail _ (ihy h')
+          · exact List.Mem.tail _ (ihy h')
       exact hnot (rec_mem hmem)
     · exact noDup_map_inj g hinj hnd
 
@@ -265,11 +263,10 @@ theorem noDup_allFin : ∀ n : Nat, NoDup (allFin n)
         induction xs with
         | nil => cases hm
         | cons y ys ihy =>
-          cases hm with
-          | head =>
-            have hval := congrArg Fin.val ‹(⟨0, Nat.zero_lt_succ n⟩ : Fin (n + 1)) = Fin.succ y›
+          rcases List.mem_cons.mp hm with heq | h'
+          · have hval := congrArg Fin.val heq
             simp [Fin.succ] at hval
-          | tail _ h' => exact ihy h'
+          · exact ihy h'
       exact no_zero hmem
     · exact noDup_map_inj Fin.succ (fun a b h => Fin.ext (Nat.succ.inj (congrArg Fin.val h))) (noDup_allFin n)
 

@@ -268,7 +268,7 @@ theorem M_G0_no_simple_graph (adj : Fin 7 → Fin 7 → Bool)
     have hv0 : adj v ⟨0, by decide⟩ = false := by
       cases h : adj v ⟨0, by decide⟩
       · rfl
-      · simp [h] at hdv
+      · simp only [h, ↓reduceIte] at hdv; omega
     rw [hsym ⟨0, by decide⟩ v]
     exact hv0
   have h00 : adj ⟨0, by decide⟩ ⟨0, by decide⟩ = false := hirrefl ⟨0, by decide⟩
@@ -279,6 +279,6 @@ theorem M_G0_no_simple_graph (adj : Fin 7 → Fin 7 → Bool)
   have h06 := hzero ⟨6, by decide⟩ (by decide)
   unfold degFin7 at hd0
   rw [h00, h02, h03, h04, h05, h06] at hd0
-  cases h01 : adj ⟨0, by decide⟩ ⟨1, by decide⟩ <;> simp [h01] at hd0
+  cases h01 : adj ⟨0, by decide⟩ ⟨1, by decide⟩ <;> simp only [h01, ↓reduceIte] at hd0 <;> omega
 
 end P16

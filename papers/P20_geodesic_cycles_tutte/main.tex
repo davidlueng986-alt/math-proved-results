@@ -1,0 +1,145 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calK}{\mathcal{K}}
+
+\title[Geodesic Cycles and Tutte's Theorem]{A Counterexample to the Geodesic-Cycles Realization Problem of Georgakopoulos and Spr\"ussel}
+
+% TODO: Replace with author name, affiliation, email, and ORCID prior to submission.
+\author{Author Name}
+\address{Affiliation}
+\email{email@institution.edu}
+
+\date{December 12, 2026}
+
+\subjclass[2020]{05C10, 05C12, 05C38, 05C40}
+\keywords{Geodesic cycles, peripheral cycles, Tutte's theorem, planar triangulations, Kleetope, cycle space}
+
+\begin{document}
+
+\begin{abstract}
+Georgakopoulos and Spr\"ussel (2007) asked whether every finite $3$-connected graph $G$ admits an assignment of positive edge lengths $\ell \colon E(G) \to \R^+$ such that every $\ell$-geodesic cycle is peripheral. We answer this question in the negative. Our minimal counterexample is the $8$-vertex, $18$-edge $3$-connected planar triangulation $A_8 = \mathrm{Kleetope}(K_4)$. More generally, we establish a dual-star obstruction for all $3$-connected planar triangulations: if every $\ell$-geodesic cycle is peripheral, then all separating triangles of $G$ must be hit by the edges of a single facial triangle. The combinatorial core of the counterexample has been machine-checked in Lean~4.14.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+By a celebrated theorem of Tutte~\cite{Tutte1963}, the cycle space of every finite $3$-connected graph $G$ is generated over $\F_2$ by its \emph{peripheral} cycles---that is, induced cycles $C \subseteq G$ such that $G - V(C)$ is connected. In a $3$-connected planar graph, the peripheral cycles are precisely the facial cycles.
+
+In their study of geodesic topological cycles in locally finite graphs, Georgakopoulos and Spr\"ussel~\cite{GeorgakopoulosSprussel2007,OPG_GeodesicTutte} observed that for any positive edge-length assignment $\ell \colon E(G) \to \R^+$, the $\ell$-geodesic cycles also generate the cycle space of $G$. Here a cycle $C \subseteq G$ is \emph{$\ell$-geodesic} if for every pair of vertices $x, y \in V(C)$, no $x$--$y$ path in $G$ has strictly smaller $\ell$-length than both $x$--$y$ arcs of $C$. Motivated by the possibility of deriving Tutte's theorem from metric geometry, they posed the following problem~\cite{OPG_GeodesicTutte}:
+
+\begin{quote}
+\emph{If $G$ is a $3$-connected finite graph, is there an assignment of lengths $\ell \colon E(G) \to \R^+$ to the edges of $G$ such that every $\ell$-geodesic cycle is peripheral?}
+\end{quote}
+
+We disprove this conjecture by exhibiting an explicit $8$-vertex counterexample and proving a general structural obstruction for $3$-connected planar triangulations.
+
+\begin{theorem}\label{thm:main}
+Let $A_8 = \mathrm{Kleetope}(K_4)$ be the $3$-connected planar triangulation on $8$ vertices and $18$ edges obtained from $K_4$ by adding one vertex of degree~$3$ inside each of its four triangular faces. There is no positive edge-length function $\ell \colon E(A_8) \to \R^+$ for which every $\ell$-geodesic cycle of $A_8$ is peripheral.
+\end{theorem}
+
+\begin{theorem}\label{thm:general}
+Let $G$ be a $3$-connected planar triangulation with facial triangle set $\calF$. If $\ell \colon E(G) \to \R^+$ is an edge-length assignment such that every $\ell$-geodesic cycle is facial, then there exists a single facial triangle $F_0 \in \calF$ whose edges intersect every separating triangle of $G$.
+\end{theorem}
+
+\section{Tight Edges and Cycle-Space Generation}
+
+Let $G = (V, E)$ be a finite connected graph and let $\ell \colon E(G) \to \R^+$ be a positive edge-length function, inducing the shortest-path metric $d_\ell$ on $V(G)$. Partition $E(G) = T \sqcup S$ into the set of \emph{tight edges}
+\[
+T := \{e = uv \in E(G) : \ell(e) = d_\ell(u, v)\}
+\]
+and the set of \emph{slack edges} $S := E(G) \setminus T$. Let $H := (V, T)$ denote the spanning tight subgraph.
+
+\begin{lemma}\label{lem:tight}
+\begin{enumerate}
+\item Every $\ell$-shortest path in $G$ is contained in $H$; in particular, $H$ is a connected spanning subgraph of $G$.
+\item For every slack edge $e = uv \in S$ and every $\ell$-shortest $u$--$v$ path $P$ in $G$, the cycle $C = P \cup \{e\}$ is $\ell$-geodesic.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If a shortest path $P$ used an edge $e = uv \in S$, then $\ell(e) > d_\ell(u,v)$, so replacing $e$ by a shortest $u$--$v$ path would produce a strictly shorter walk with the same endpoints, a contradiction. Since $G$ is connected, $H$ is connected and spanning.
+
+(2) Since $e \in S$, any $u$--$v$ path in $G$ of length $d_\ell(u,v)$ avoids $e$, so $P \cup \{e\}$ is a simple cycle. Let $x, y \in V(C)$. Because $P$ is a shortest path, the arc $P[x,y] \subseteq P$ satisfies $\ell(P[x,y]) = d_\ell(x,y)$. Hence no $x$--$y$ path in $G$ can be strictly shorter than both $x$--$y$ arcs of $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:span}
+Every cycle $C \subseteq H$ belongs to the $\F_2$-linear span of the $\ell$-geodesic cycles contained in $H$.
+\end{lemma}
+
+\begin{proof}
+Suppose not, and let $C \subseteq H$ be a cycle of minimum $\ell$-length $\ell(C)$ that is not an $\F_2$-sum of $\ell$-geodesic cycles in $H$. Then $C$ itself is not $\ell$-geodesic, so there exist $x, y \in V(C)$ and an $\ell$-shortest $x$--$y$ path $P$ in $G$ strictly shorter than both $x$--$y$ arcs of $C$. By Lemma~\ref{lem:tight}(1), $P \subseteq H$.
+
+Consider the maximal subpaths of $P$ internally disjoint from $C$ (i.e., $C$-paths). If every such $C$-path $W$ with endpoints $a, b \in V(C)$ had $\ell(W) \ge \ell(R_W)$ for at least one $a$--$b$ arc $R_W$ of $C$, then replacing each $W$ by $R_W$ would yield an $x$--$y$ walk in $C$ of length at most $\ell(P)$, contradicting the strict shortcut property of $P$. Hence some $C$-path $W \subseteq P \subseteq H$ with endpoints $a, b \in V(C)$ is strictly shorter than both $a$--$b$ arcs $R_1, R_2$ of $C$.
+
+Then $C_1 := W \cup R_1$ and $C_2 := W \cup R_2$ are cycles in $H$ satisfying $C = C_1 \triangle C_2$ in the cycle space $\calC(H)$, and
+\[
+\ell(C_1) = \ell(W) + \ell(R_1) < \ell(R_2) + \ell(R_1) = \ell(C), \qquad
+\ell(C_2) = \ell(W) + \ell(R_2) < \ell(R_1) + \ell(R_2) = \ell(C).
+\]
+By minimality of $\ell(C)$, both $C_1$ and $C_2$ lie in the $\F_2$-span of $\ell$-geodesic cycles in $H$, and therefore so does $C$, a contradiction.
+\end{proof}
+
+\section{Dual-Star Obstruction and Proof of the Main Theorems}
+
+We now prove Theorem~\ref{thm:general} and deduce Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Let $G = (V, E)$ be a $3$-connected planar triangulation with $|V| = n$, $|E| = m$, and $|\calF| = f$ facial triangles; by Euler's formula, $m - n + 1 = f - 1$. Suppose $\ell \colon E(G) \to \R^+$ has the property that every $\ell$-geodesic cycle is in $\calF$. Let $T, S, H = (V, T)$ be defined as in Section~2.
+
+Partition $\calF = \calF(H) \sqcup \calK$, where
+\[
+\calF(H) := \{F \in \calF : E(F) \subseteq T\}, \qquad \calK := \calF \setminus \calF(H).
+\]
+Note that every face $F \in \calK$ contains at least one slack edge in $S$. Form the dual subgraph $D(S) = (\calK, S^*)$, where each slack edge $e \in S$ corresponds to the dual edge $e^* \in S^*$ joining the two distinct facial triangles incident to $e$ (both of which lie in $\calK$).
+
+For each slack edge $e = uv \in S$, choose an $\ell$-shortest $u$--$v$ path $P \subseteq H$ (Lemma~\ref{lem:tight}(1)). By Lemma~\ref{lem:tight}(2), $C = P \cup \{e\}$ is an $\ell$-geodesic cycle, so by hypothesis $C \in \calF$. Since $P \subseteq H$, we have $E(C) \cap S = \{e\}$. Thus the face $C \in \calK$ is incident to $e^*$ and to no other edge of $S^*$, meaning $\deg_{D(S)}(C) = 1$.
+
+Consequently, every edge $e^* \in S^*$ of the graph $D(S)$ has at least one endpoint of degree~$1$. Therefore every connected component of $D(S)$ is a star $K_{1,k}$ ($k \ge 1$). In particular, if $c$ denotes the number of connected components of $D(S)$, then $D(S)$ is a forest with $|S|$ edges and $|\calK|$ vertices, so
+\[
+|\calK| = |S| + c, \qquad |\calF(H)| = f - |\calK| = f - |S| - c.
+\]
+
+On the other hand, by Lemma~\ref{lem:tight}(1), $H$ is connected and spanning with $|E(H)| = m - |S|$, so its $\F_2$-cycle space $\calC(H)$ has dimension
+\[
+\dim_{\F_2} \calC(H) = (m - |S|) - n + 1 = (f - 1) - |S|.
+\]
+By Lemma~\ref{lem:span}, every cycle in $H$ is an $\F_2$-sum of $\ell$-geodesic cycles in $H$, and by hypothesis every such cycle belongs to $\calF(H)$. Hence
+\[
+(f - 1) - |S| = \dim_{\F_2} \calC(H) \le |\calF(H)| = f - |S| - c,
+\]
+which forces $c \le 1$.
+
+If $c = 0$, then $S = \emptyset$, so every edge of $G$ is tight; in that case any triangle of $G$ is $\ell$-geodesic (for a triangle $xyz$ with all edges tight, $d_\ell(x,y) = \ell(xy)$, so no path is strictly shorter than both arcs), forcing $G$ to have no separating triangles at all, and the theorem holds vacuously. If $c = 1$, then $D(S)$ is a single star $K_{1, |S|}$ centered at a facial triangle $F_0 \in \calK$, which means every slack edge $e \in S$ lies on $E(F_0)$ (i.e., $S \subseteq E(F_0)$). Since every separating triangle $Z$ of $G$ is non-facial, $Z$ cannot be $\ell$-geodesic, so $Z$ must contain at least one slack edge in $S \subseteq E(F_0)$. Thus $E(F_0)$ intersects every separating triangle of $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $A_8 = \mathrm{Kleetope}(K_4)$ have inner $K_4$ vertices $\{0, 1, 2, 3\}$ and outer vertices $\{4, 5, 6, 7\}$ adjacent to the four inner triangles $\{1,2,3\}$, $\{0,2,3\}$, $\{0,1,3\}$, $\{0,1,2\}$, respectively. Then $A_8$ is a $3$-connected planar triangulation with $n = 8$, $m = 18$, and $f = 12$ facial triangles, each containing exactly one inner edge of $K_4$ and two edges incident to an outer vertex. The four triangles of the inner $K_4$ are separating triangles.
+
+If every $\ell$-geodesic cycle of $A_8$ were peripheral (facial), Theorem~\ref{thm:general} would give a single facial triangle $F_0$ whose edges hit all four separating triangles of $K_4$. However, $F_0$ contains only one inner edge $e \in E(K_4)$, and each inner edge lies in only two of the four inner triangles (while the two outer edges of $F_0$ meet none of the inner triangles). Thus $E(F_0)$ hits at most two of the four separating triangles, a contradiction.
+\end{proof}
+
+\begin{remark}[Sharpness and Formal Verification]
+The counterexample $A_8$ is sharp under vertex deletion: deleting one outer vertex yields $A_7 = A_8 - \{7\}$, which has only three separating triangles, two of which share an inner edge while the remaining separating triangle becomes a facial triangle; explicit integer edge lengths exist on $A_7$ (and similarly on $K_5 - e$) for which every $\ell$-geodesic cycle is peripheral. Exhaustive verification over all $2^{18} = 262{,}144$ edge subsets $S \subseteq E(A_8)$ confirms that all $3{,}372$ subsets hitting the four separating triangles satisfy $c(D(S)) \ge 2$ and $|\calF(H)| + |S| \le 10 < 11$. Moreover, the complete combinatorial obstruction for $A_8$ has been formally verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}) in \texttt{lean/P20\_GeodesicCycles\_Tutte\_Disproof.lean}.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

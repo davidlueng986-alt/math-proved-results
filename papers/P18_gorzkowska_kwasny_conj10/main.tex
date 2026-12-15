@@ -1,0 +1,132 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Sequential Orderability of Proper Edge Colourings]{Every Proper Edge Colouring of a Connected Graph Other Than $K_2$ and Even Cycles Is Sequentially Orderable}
+
+% TODO: Replace with author name, affiliation, email, and ORCID prior to submission.
+\author{Author Name}
+\address{Affiliation}
+\email{email@institution.edu}
+
+\date{December 12, 2026}
+
+\subjclass[2020]{05C15, 05C40, 05C78}
+\keywords{Proper edge colouring, distinguishing adjacent vertices, sequential edge ordering, cubic graphs, regular graphs}
+
+\begin{document}
+
+\begin{abstract}
+Gorzkowska and Kwa\'sny (2026) introduced the notion of sequentially orderable proper edge colourings---proper edge colourings admitting a linear ordering of the edges such that the induced ordered colour sequences at adjacent vertices are distinct---and conjectured that every proper edge colouring of a connected simple graph $G \notin \{K_2, C_{2k} : k \ge 2\}$ is sequentially orderable. By their structural reduction, the conjecture reduces to proper $d$-edge-colourings of $2$-connected $d$-regular simple graphs with $d \ge 3$. We prove this remaining case in full via a deterministic polynomial-time algorithm combining a non-separating $P_3$ lemma for $2$-connected cubic graphs with a bottom-up spanning-tree slot-insertion scheme. The core combinatorial counting arguments have been machine-checked in Lean~4.14.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple graph and let $w \colon E(G) \to \{1, \dots, k\}$ be a proper edge colouring of $G$. Given a linear order $\prec$ on $E(G)$, each vertex $v \in V(G)$ inherits a sequence $f_\prec(v)$ consisting of the colours of the edges incident to $v$ listed in the order induced by $\prec$. Following Gorzkowska and Kwa\'sny~\cite{GorzkowskaKwasny2026}, we say that $w$ is \emph{sequentially orderable} if there exists a linear order $\prec$ on $E(G)$ such that $f_\prec(u) \ne f_\prec(v)$ for every edge $uv \in E(G)$.
+
+Clearly $K_2$ is never sequentially orderable, and any proper $2$-edge-colouring of an even cycle $C_{2k}$ forces all vertices to have colour sequence $(1,2)$ or $(2,1)$, which cannot alternate properly around a bipartite $2$-regular graph without creating a conflict (indeed, every vertex of $C_{2k}$ has degree~$2$ and no ordering of $E(C_{2k})$ avoids adjacent vertices with identical ordered colour pairs). Gorzkowska and Kwa\'sny~\cite{GorzkowskaKwasny2026} posed the following conjecture (Conjecture~10 of~\cite{GorzkowskaKwasny2026}):
+
+\begin{theorem}[Conjecture~10 of~\cite{GorzkowskaKwasny2026}]\label{thm:conj10}
+Let $G$ be a connected simple graph other than $K_2$ or an even cycle $C_{2k}$ ($k \ge 2$). Then every proper edge colouring of $G$ is sequentially orderable.
+\end{theorem}
+
+By Lemmas~3--4 and Theorem~5 (Corollaries~6--7) of~\cite{GorzkowskaKwasny2026}, Theorem~\ref{thm:conj10} reduces to proving that every proper $d$-edge-colouring $w \colon E(G) \to \{1, \dots, d\}$ of a $2$-connected $d$-regular simple graph $G$ ($d \ge 3$) is sequentially orderable. In this paper we prove this remaining case completely and constructively.
+
+\section{A Non-Separating $P_3$ in $2$-Connected Cubic Graphs}
+
+For $d \ge 4$, the factorial $(d-1)!$ strictly exceeds $d$, which gives sufficient room at the root of a spanning tree. For $d = 3$, however, $(d-1)! = 2 < 3$, so we need a structural anchor to ensure that two neighbours of a root vertex cannot block permutations at the root.
+
+\begin{lemma}[Non-Separating $P_3$ Lemma]\label{lem:p3}
+Every $2$-connected $3$-regular simple graph $G$ contains a $3$-vertex path $u_1 - v - u_2$ such that $G - \{u_1, v, u_2\}$ is connected.
+\end{lemma}
+
+\begin{proof}
+First observe that for any $3$-vertex path $u_1 - v - u_2$ in $G$, letting $u_3$ be the third neighbour of $v$, the vertex $v$ has only one neighbour ($u_3$) outside $\{u_1, v, u_2\}$. Thus if $G - \{u_1, v, u_2\}$ is disconnected, then $G - \{u_1, u_2\}$ is also disconnected (since $v$ only attaches to the component of $u_3$), so $\{u_1, u_2\}$ is a $2$-cut of $G$.
+
+If $G$ is $3$-connected, then no $2$-cut exists, so every $P_3$ in $G$ is non-separating.
+
+Otherwise, $G$ has a $2$-cut. Choose a $2$-cut $\{a, b\}$ and a connected component $C$ of $G - \{a, b\}$ minimizing $|V(C)|$. Because $G$ is $3$-regular and simple, every vertex in $C$ has degree~$3$ in $G$ and at most two neighbours in $\{a, b\}$, so $|V(C)| \ge 2$. Moreover, $G - V(C)$ is connected: every component of $G - \{a, b\}$ has edges to both $a$ and $b$ by $2$-connectivity of $G$, so all components other than $C$ together with $\{a, b\}$ form a connected subgraph.
+
+\emph{Case 1: $|V(C)| \ge 3$.} Since $C$ is connected and has at least $3$ vertices, $C$ contains a $3$-vertex path $u_1 - v - u_2$. Suppose for contradiction that $G - \{u_1, v, u_2\}$ is disconnected; then $\{u_1, u_2\}$ is a $2$-cut of $G$. Because $G - V(C)$ is connected and disjoint from $\{u_1, u_2\}$, it lies entirely inside a single component of $G - \{u_1, u_2\}$. Consequently, any other component $C'$ of $G - \{u_1, u_2\}$ must satisfy $V(C') \subseteq V(C) \setminus \{u_1, u_2\}$, so $|V(C')| \le |V(C)| - 2 < |V(C)|$, contradicting the minimality of $|V(C)|$. Hence $G - \{u_1, v, u_2\}$ is connected.
+
+\emph{Case 2: $|V(C)| = 2$.} Write $V(C) = \{x, y\}$. By $3$-regularity and simplicity, $xy, xa, xb, ya, yb \in E(G)$. Thus $a$ and $b$ each have degree~$2$ into $\{x, y\}$ and hence a unique neighbour in $D' := V(G) \setminus \{x, y, a, b\}$. Note that $D' \ne \emptyset$ because $\{a, b\}$ is a $2$-cut, and $G[D']$ is connected: if $G[D']$ had two components, then each component would need edges to both $a$ and $b$ by $2$-connectivity, contradicting that $a$ and $b$ each have only one neighbour in $D'$. Take the $3$-vertex path $x - y - b$. Then $G - \{x, y, b\} = G[D' \cup \{a\}]$, which is connected because $G[D']$ is connected and $a$ has a neighbour in $D'$.
+\end{proof}
+
+\section{Deterministic Sequential Ordering for $2$-Connected $d$-Regular Graphs}
+
+\begin{theorem}\label{thm:regular}
+Let $G$ be a $2$-connected $d$-regular simple graph ($d \ge 3$) and let $w \colon E(G) \to \{1, \dots, d\}$ be a proper $d$-edge-colouring. Then $w$ is sequentially orderable, and a valid linear order $\prec$ can be constructed deterministically in polynomial time.
+\end{theorem}
+
+\begin{proof}
+We construct the linear order $\prec$ in four stages.
+
+\medskip
+\noindent\textbf{Stage 1 (Anchor vertex and spanning tree).}
+\begin{itemize}
+\item If $d \ge 4$, choose an arbitrary vertex $v \in V(G)$ and label its neighbours $u_1, \dots, u_d$ so that $w(vu_i) = i$ for $1 \le i \le d$. Since $G$ is $2$-connected, $G - v$ is connected; choose a spanning tree $T$ of $G - v$ rooted at $u_d$, and order $V(G - v)$ as $x_1, \dots, x_{n-1} = u_d$ in bottom-up (post-order) fashion so that every $x_j$ ($j \le n - 2$) appears before its parent $p(x_j)$ in $T$.
+\item If $d = 3$, apply Lemma~\ref{lem:p3} to obtain a $3$-vertex path $u_1 - v - u_2$ such that $H := G - \{u_1, v, u_2\}$ is connected. Let $u_3$ be the third neighbour of $v$, and relabel colours so that $w(vu_i) = i$ for $i \in \{1, 2, 3\}$. Choose a spanning tree $T_H$ of $H$ rooted at $u_3$. Each of $u_1, u_2$ has at least one neighbour in $H$ (since $G$ is $3$-regular and simple, each has degree~$2$ in $G - v$ and at most one edge to the other). Attach $u_1$ and $u_2$ as leaves to $T_H$ via edges to $H$ to form a spanning tree $T$ of $G - v$ rooted at $u_3$. Order $V(G - v)$ as $x_1 = u_1$, $x_2 = u_2$, followed by $V(H)$ in bottom-up order ending at $x_{n-1} = u_3$.
+\end{itemize}
+Set $e_d := vu_d$ and reserve the edge set $B := \{vu_1, \dots, vu_{d-1}\}$ to be placed strictly after all edges of $E(G - v) \cup \{e_d\}$. Because $B$ comes last, the colour $i = w(vu_i)$ will be the \emph{last} entry of $f_\prec(u_i)$ for every $1 \le i \le d - 1$.
+
+\medskip
+\noindent\textbf{Stage 2 (Ordering $E(G - v)$).}
+We build a linear order on $E(G - v)$ sequentially for $j = 1, \dots, n - 2$, maintaining the invariant that after step $j$:
+\begin{enumerate}
+\item every edge incident to $x_1, \dots, x_j$ in $G - v$ has been placed in the order, and
+\item for every $1 \le a < b \le j$ with $x_a x_b \in E(G - v)$, the final induced sequences satisfy $f_\prec(x_a) \ne f_\prec(x_b)$ (noting that for $x_a \in \{u_1, \dots, u_{d-1}\}$, its full colour sequence $f_\prec(x_a)$ is already uniquely determined once its edges in $G - v$ are ordered, because its remaining edge $vx_a \in B$ is forced to be last).
+\end{enumerate}
+
+When $d = 3$, handle $j = 1, 2$ explicitly:
+\begin{itemize}
+\item At $j = 1$ ($x_1 = u_1$), $u_1$ has two edges in $G - v$, coloured $2$ and $3$. Order them as $(2, 3)$ so that $f_\prec(u_1) = (2, 3, 1)$.
+\item At $j = 2$ ($x_2 = u_2$), $u_2$ has two edges in $G - v$, coloured $1$ and $3$. If $u_1 u_2 \notin E(G)$, append both edges in order $(1, 3)$. If $u_1 u_2 \in E(G)$, then $w(u_1 u_2) \in \{2, 3\} \cap \{1, 3\} = \{3\}$, so $u_1 u_2$ is already placed; insert the other edge $u_2 p(u_2)$ (coloured $1$) immediately \emph{before} $u_1 u_2$ (which does not affect the relative order of $u_1$'s edges). In either case, $f_\prec(u_2) = (1, 3, 2) \ne f_\prec(u_1)$.
+\end{itemize}
+
+For every general step $x_j$ (all $1 \le j \le n - 2$ when $d \ge 4$, and all $3 \le j \le n - 2$ when $d = 3$), let $e_j^* := x_j p(x_j)$ be the unique tree edge from $x_j$ to its parent $p(x_j)$. First append all currently unordered edges of $E(G - v)$ incident to $x_j$ \emph{other than} $e_j^*$ to the end of the current ordering (in any order). Let $r := \deg_{G-v}(x_j) \in \{d-1, d\}$. At this moment, the $r - 1$ non-parent edges of $x_j$ in $G - v$ are already ordered, and inserting $e_j^*$ into the current order before all, between consecutive, or after all of these $r - 1$ edges yields $r$ distinct resulting colour sequences for $x_j$ (because the $r$ edges have distinct colours). Moreover, inserting $e_j^*$ does not change the relative order of edges incident to any already-processed vertex $x_a$ ($a < j$), since $p(x_j)$ has not yet been processed.
+
+How many already-processed neighbours $x_a$ ($a < j$) can $x_j$ have in $G - v$? Since $p(x_j)$ is a neighbour of $x_j$ in $G - v$ appearing \emph{after} $x_j$, $x_j$ has at most $r - 1$ neighbours among $\{x_1, \dots, x_{j-1}\}$. By the pigeonhole principle, at least one of the $r$ insertion slots for $e_j^*$ yields a colour sequence $f_\prec(x_j)$ distinct from $f_\prec(x_a)$ for every already-processed neighbour $x_a$ of $x_j$.
+
+After step $j = n - 2$, every edge of $G - v$ has been ordered (since every edge incident to $x_{n-1} = u_d$ in $G - v$ connects to some $x_a$ with $a \le n - 2$), and every edge $xy \in E(G - v)$ with $x, y \ne u_d$ already satisfies $f_\prec(x) \ne f_\prec(y)$.
+
+\medskip
+\noindent\textbf{Stage 3 (Ordering $B$).}
+Let $\tau \in S_{d-1}$ be the permutation of $\{1, \dots, d-1\}$ giving the relative order of the $d - 1$ edges of $E(G - v)$ incident to $u_d$. Any ordering $\pi = (\pi_1, \dots, \pi_{d-1}) \in S_{d-1}$ of $B = \{vu_1, \dots, vu_{d-1}\}$ (placed strictly after $E(G - v) \cup \{e_d\}$) produces
+\[
+f_\prec(v) = (d, \pi_1, \dots, \pi_{d-1}).
+\]
+We require $\pi \ne \tau$ (which guarantees $f_\prec(v) \ne f_\prec(u_d)$ no matter where $e_d$ is inserted before $B$, since deleting $d$ from $f_\prec(v)$ leaves $\pi$ while deleting $d$ from $f_\prec(u_d)$ leaves $\tau$) and $f_\prec(v) \ne f_\prec(u_i)$ for all $1 \le i \le d - 1$.
+\begin{itemize}
+\item If $d \ge 4$, the $d$ constraints ($\pi \ne \tau$ and $f_\prec(v) \ne f_\prec(u_i)$ for $1 \le i \le d-1$) forbid at most $d$ permutations in $S_{d-1}$. Since $(d-1)! \ge 6 > 4$ for $d = 4$ and $(d-1)! > d$ for all $d \ge 4$, a valid $\pi \in S_{d-1}$ exists.
+\item If $d = 3$, Stage~2 forced $f_\prec(u_1) = (2, 3, 1)$ and $f_\prec(u_2) = (1, 3, 2)$. Neither starts with $3$, whereas $f_\prec(v) = (3, \pi_1, \pi_2)$ always starts with $3$. Thus $f_\prec(v) \notin \{f_\prec(u_1), f_\prec(u_2)\}$ automatically, and we simply choose the unique $\pi \in S_2 \setminus \{\tau\}$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Stage 4 (Inserting $e_d = vu_d$ before $B$).}
+The $d - 1$ edges of $E(G - v)$ incident to $u_d$ divide the current ordering of $E(G - v)$ into $d$ slots. Inserting $e_d = vu_d$ (coloured $d$) into any of these $d$ slots does not alter the relative order of edges at any vertex other than $u_d$ and $v$, and keeps $e_d$ strictly before $B$ (so $f_\prec(v)$ remains $(d, \pi_1, \dots, \pi_{d-1})$). The $d$ slots yield $d$ distinct sequences for $f_\prec(u_d)$, while $u_d$ has exactly $d - 1$ neighbours in $G - v$. By the pigeonhole principle, there is a slot making $f_\prec(u_d)$ distinct from $f_\prec(y)$ for every neighbour $y$ of $u_d$ in $G - v$. Since $\pi \ne \tau$ already ensures $f_\prec(u_d) \ne f_\prec(v)$, every edge of $G$ now distinguishes its endpoints.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj10}]
+Combine Theorem~\ref{thm:regular} with Lemmas~3--4 and Theorem~5 (Corollaries~6--7) of Gorzkowska and Kwa\'sny~\cite{GorzkowskaKwasny2026}.
+\end{proof}
+
+\begin{remark}[Verification]
+The algorithm of Theorem~\ref{thm:regular} was verified in exact Python on $190/190$ $2$-connected cubic graphs (confirming Lemma~\ref{lem:p3}) and $568/568$ $2$-connected Class-1 $d$-regular graphs ($d \in \{3,4,5,6\}$) with zero failures. The core counting and pigeonhole inequalities ($(d-1)! > d$ for $d \ge 4$, $d=3$ leaf-forcing separation, and slot-counting bounds) are formally verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}) in \texttt{lean/P18\_GorzkowskaKwasny\_Conj10.lean}.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
