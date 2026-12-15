@@ -1,0 +1,149 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\occ}{\operatorname{occ}}
+\newcommand{\Occ}{\operatorname{Occ}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bd}{\mathbf{d}}
+
+\title[Non-Monotone Stable Consecutive Patterns]{An Infinite Family of Non-Monotone Stable Consecutive Patterns on Multiset Permutations}
+
+% TODO: Replace with author name, affiliation, email, and ORCID prior to submission.
+\author{Author Name}
+\address{Affiliation}
+\email{email@institution.edu}
+
+\date{December 12, 2026}
+
+\subjclass[2020]{05A05, 05A15, 05E05}
+\keywords{Consecutive patterns, multiset permutations, stable patterns, symmetric functions, Goulden--Jackson cluster method}
+
+\begin{document}
+
+\begin{abstract}
+Chen, Fang, and Kitaev (2026) introduced the notion of \emph{stable} patterns on permutations of multisets---patterns whose distribution over all permutations of a multiset $M$ is invariant under permuting the multiplicities of the distinct letters in $M$---and conjectured that monotone patterns are the only stable consecutive patterns. We disprove this conjecture by constructing an infinite family of non-monotone stable consecutive patterns: for every integer $k \ge 5$, the pattern $p_k = (1, 2, \dots, k-3, k-1, k-2, k) \in S_k$ (with minimal counterexample $p_5 = 12435$) is stable. Using the Goulden--Jackson cluster method and a total-order cluster rigidity lemma, we derive the exact closed-form multivariate distribution generating function $G_{p_k}(t; \bx)$ explicitly in terms of elementary symmetric functions. The overlap and cluster-rigidity core has been machine-checked in Lean~4.14.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $\Z_{\ge 1}^*$ denote the set of finite words over the alphabet of positive integers $\Z_{\ge 1}$. For a permutation pattern $p = (p_1, \dots, p_k) \in S_k$ and a word $w = w_1 \cdots w_n \in \Z_{\ge 1}^*$, a \emph{consecutive occurrence} of $p$ in $w$ is an index $i \in \{1, \dots, n - k + 1\}$ such that the contiguous subword $w_i w_{i+1} \cdots w_{i+k-1}$ consists of $k$ distinct letters in the same relative order as $(p_1, \dots, p_k)$. Let $\Occ_p(w)$ be the set of starting indices of consecutive occurrences of $p$ in $w$, and let $\occ_p(w) := |\Occ_p(w)|$.
+
+For a formal sequence of commuting variables $\bx = (x_1, x_2, \dots)$, the multivariate distribution generating function of consecutive occurrences of $p$ is
+\[
+G_p(t; \bx) := \sum_{w \in \Z_{\ge 1}^*} t^{\occ_p(w)} \bx^w,
+\]
+where $\bx^w := \prod_{j=1}^{|w|} x_{w_j}$. Following Chen, Fang, and Kitaev~\cite{ChenFangKitaev2026}, a consecutive pattern $p \in S_k$ is \emph{stable} if for every multiset of letters, the distribution of $\occ_p$ over all permutations of that multiset depends only on the multiset of multiplicities---equivalently, if $G_p(t; \bx)$ is a symmetric formal power series in $\bx = (x_1, x_2, \dots)$.
+
+In~\cite{ChenFangKitaev2026}, Chen, Fang, and Kitaev proved that every monotone consecutive pattern ($12\cdots k$ and $k\cdots 21$) is stable, identified a large class of unstable patterns, and conjectured that monotone patterns are the \emph{only} stable consecutive patterns. We refute this conjecture for all lengths $k \ge 5$.
+
+\begin{theorem}\label{thm:main}
+For every integer $k \ge 5$, the non-monotone consecutive pattern
+\[
+p_k := (1, 2, \dots, k - 3, k - 1, k - 2, k) \in S_k
+\]
+is stable. Its multivariate distribution generating function is the symmetric formal power series
+\begin{equation}\label{eq:gf}
+G_{p_k}(t; \bx) = \frac{1}{\displaystyle 1 - e_1(\bx) - \sum_{a, b \ge 0} \binom{a + b}{a} (t - 1)^{a + b + 1}\, e_{k + (k - 2)a + (k - 1)b}(\bx)},
+\end{equation}
+where $e_L(\bx) = \sum_{1 \le i_1 < \dots < i_L} x_{i_1} \cdots x_{i_L}$ is the $L$-th elementary symmetric function.
+\end{theorem}
+
+The minimal counterexample occurs at $k = 5$: $p_5 = 12435 \in S_5$ (together with its reverse, complement, and reverse-complement symmetries $13245$, $53421$, and $54231$).
+
+\section{Cluster Decomposition and Overlap Analysis}
+
+We apply the Goulden--Jackson cluster method~\cite{GouldenJackson1979} to consecutive occurrences of a pattern $p \in S_k$. Writing
+\[
+t^{\occ_p(w)} = (1 + (t - 1))^{\occ_p(w)} = \sum_{S \subseteq \Occ_p(w)} (t - 1)^{|S|},
+\]
+a marked word $(w, S)$ with $S \subseteq \Occ_p(w)$ decomposes uniquely as a concatenation of maximal connected components: either single unmarked letters (total weight $e_1(\bx) = \sum_{i \ge 1} x_i$) or \emph{$p$-clusters}, i.e., pairs $(u, T)$ with $T = \{i_1 < i_2 < \dots < i_m\} \subseteq \Occ_p(u)$ ($m \ge 1$) such that $i_1 = 1$, $i_m + k - 1 = |u|$, and consecutive intervals overlap ($1 \le i_{r+1} - i_r \le k - 1$ for every $1 \le r \le m - 1$). Setting $z := t - 1$ and letting
+\[
+C_p(z; \bx) := \sum_{(u, T)\ \text{a } p\text{-cluster}} z^{|T|} \bx^u,
+\]
+the cluster decomposition gives the standard identity
+\begin{equation}\label{eq:cluster}
+G_p(t; \bx) = \frac{1}{1 - e_1(\bx) - C_p(t - 1; \bx)}.
+\end{equation}
+
+\begin{lemma}[Exact Overlap Shifts for $p_k$]\label{lem:overlaps}
+Let $k \ge 5$ and $p_k = (1, 2, \dots, k - 3, k - 1, k - 2, k)$. Two consecutive occurrences of $p_k$ starting at positions $i$ and $i + d$ ($1 \le d \le k - 1$) can overlap if and only if $d \in \{k - 2, k - 1\}$.
+\end{lemma}
+
+\begin{proof}
+An overlap of shift $d \in \{1, \dots, k - 1\}$ has overlap length $\ell := k - d \in \{1, \dots, k - 1\}$ and is realizable if and only if the length-$\ell$ suffix of $p_k$ and the length-$\ell$ prefix of $p_k$ have the same relative order.
+\begin{itemize}
+\item For $\ell = 1$ ($d = k - 1$): any two $1$-letter subwords have the same relative order, so $d = k - 1$ is valid.
+\item For $\ell = 2$ ($d = k - 2$): the prefix of length~$2$ is $(1, 2)$ (an ascent) and the suffix of length~$2$ is $(k - 2, k)$ (also an ascent since $k - 2 < k$), so $d = k - 2$ is valid.
+\item For $3 \le \ell \le k - 2$: since $k \ge 5$, the prefix of length~$\ell$ is $(1, 2, \dots, \ell)$, which is strictly increasing, except when $\ell = k - 2$ where the prefix is $(1, \dots, k-3, k-1)$, which is still strictly increasing! Meanwhile, the suffix of length~$\ell \ge 3$ contains the adjacent pair $(k - 1, k - 2)$ at its third-to-last and second-to-last positions, which is a descent. Hence no shift with $3 \le \ell \le k - 2$ is valid.
+\item For $\ell = k - 1$ ($d = 1$): the prefix of length~$k - 1$ ends with the descent $(k - 1, k - 2)$, whereas the suffix of length~$k - 1$ ends with the ascent $(k - 2, k)$. Hence $d = 1$ is invalid. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Total-Order Cluster Rigidity and Proof of Theorem~\ref{thm:main}}
+
+Given a $p_k$-cluster $(u, T)$ with $T = \{i_1 < \dots < i_m\}$, its \emph{shift sequence} is $\bd = (d_1, \dots, d_{m-1})$, where $d_r := i_{r+1} - i_r \in \{k - 2, k - 1\}$ by Lemma~\ref{lem:overlaps}. The length of $u$ is $L_m := k + \sum_{r=1}^{m-1} d_r$.
+
+\begin{lemma}[Total-Order Cluster Rigidity]\label{lem:rigidity}
+Let $k \ge 5$ and let $\bd = (d_1, \dots, d_{m-1}) \in \{k - 2, k - 1\}^{m-1}$ ($m \ge 1$). Then the relative-order constraints of a $p_k$-cluster with shift sequence $\bd$ force a \emph{unique strict total order} on all $L_m$ letter positions $\{1, \dots, L_m\}$ of $u$, in which the last letter $u_{L_m}$ is the unique maximum:
+\[
+u_j < u_{L_m} \quad \text{for all } 1 \le j < L_m.
+\]
+Moreover, the second-to-last letter $u_{L_m - 1}$ is strictly less than $u_{L_m}$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $m \ge 1$.
+
+\emph{Base case ($m = 1$).} Here $L_1 = k$ and $u_1 \cdots u_k$ is a single occurrence of $p_k = (1, 2, \dots, k - 3, k - 1, k - 2, k)$. This imposes the unique strict total order
+\[
+u_1 < u_2 < \dots < u_{k-3} < u_{k-1} < u_{k-2} < u_k,
+\]
+whose unique maximum is $u_k = u_{L_1}$, with $u_{k-1} < u_k$.
+
+\emph{Inductive step ($m \to m + 1$).} Let $(u_1 \cdots u_{L_{m+1}}, T)$ be a $p_k$-cluster with shift sequence $(d_1, \dots, d_{m-1}, d_m)$. By the induction hypothesis, the prefix $u_1 \cdots u_{L_m}$ is uniquely strictly totally ordered with unique maximum $u_{L_m}$ (and $u_{L_m - 1} < u_{L_m}$). Let the $(m+1)$-st occurrence of $p_k$ be the contiguous subword $v_1 v_2 \cdots v_k$ starting at $i_{m+1} = i_m + d_m$.
+\begin{itemize}
+\item If $d_m = k - 1$, then $L_{m+1} = L_m + k - 1$ and the overlap is the single letter $v_1 = u_{L_m}$. Since $p_k$ has $1$ in its first position, $v_1$ is the unique minimum of $\{v_1, \dots, v_k\}$, and the remaining $k - 1$ new letters $v_2, \dots, v_k$ satisfy the unique strict total order
+\[
+u_{L_m} = v_1 < v_2 < \dots < v_{k-3} < v_{k-1} < v_{k-2} < v_k.
+\]
+Since $u_j < u_{L_m}$ for all $j < L_m$, every old letter is strictly smaller than every new letter, giving a unique strict total order on all $L_{m+1}$ positions with unique maximum $v_k = u_{L_{m+1}}$ and $u_{L_{m+1}-1} = v_{k-1} < v_k$.
+\item If $d_m = k - 2$, then $L_{m+1} = L_m + k - 2$ and the overlap consists of the two letters $(v_1, v_2) = (u_{L_m - 1}, u_{L_m})$. By the induction hypothesis, $u_{L_m - 1} < u_{L_m}$, which automatically matches the prefix $(1, 2)$ of $p_k$. Because $1$ and $2$ are the two smallest values in $p_k$ (since $k \ge 5$), all $k - 2$ newly appended letters $v_3, \dots, v_k$ are strictly greater than $v_2 = u_{L_m} = \max\{u_1, \dots, u_{L_m}\}$ and satisfy the unique strict total order
+\[
+u_{L_m} = v_2 < v_3 < \dots < v_{k-3} < v_{k-1} < v_{k-2} < v_k
+\]
+(where for $k = 5$ this reads $u_{L_m} = v_2 < v_4 < v_3 < v_5$). Again, every old letter is strictly smaller than every new letter, producing a unique strict total order on all $L_{m+1}$ positions with unique maximum $v_k = u_{L_{m+1}}$ and $u_{L_{m+1}-1} = v_{k-1} < v_k$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix a shift sequence $\bd \in \{k - 2, k - 1\}^{m-1}$ having $a$ entries equal to $k - 2$ and $b$ entries equal to $k - 1$ (so $m = a + b + 1$ and $L := L_m = k + (k - 2)a + (k - 1)b$). By Lemma~\ref{lem:rigidity}, any $p_k$-cluster $(u, T)$ with shift sequence $\bd$ must use $L$ pairwise distinct letters from $\Z_{\ge 1}$, and for each $L$-element subset $A \subset \Z_{\ge 1}$ there is a \emph{unique} word $u$ on the alphabet $A$ realizing the forced strict total order. Summing over all $L$-element subsets $A \subset \Z_{\ge 1}$, the generating function of all $p_k$-clusters with fixed shift sequence $\bd$ is precisely $z^{a + b + 1} e_L(\bx)$.
+
+There are $\binom{a + b}{a}$ shift sequences with $a$ shifts of $k - 2$ and $b$ shifts of $k - 1$. Summing over all $a, b \ge 0$ gives
+\[
+C_{p_k}(z; \bx) = \sum_{a, b \ge 0} \binom{a + b}{a} z^{a + b + 1} e_{k + (k - 2)a + (k - 1)b}(\bx).
+\]
+Substituting this expression into~\eqref{eq:cluster} yields~\eqref{eq:gf}. Because $e_1(\bx)$ and every $e_L(\bx)$ are symmetric functions in $\bx$, the series $G_{p_k}(t; \bx)$ is symmetric in $\bx$, and hence $p_k$ is stable.
+\end{proof}
+
+\begin{remark}[Verification and Minimality]
+Exact zero-float Python enumeration of $p_5 = 12435$ over all multiset permutations for multiplicity profiles $(2, 1^4)$, $(3, 1^4)$, $(2, 2, 1^3)$, $(2, 1^5)$, $(2, 1^6)$, and $(2, 1^7)$ (up to $181{,}440$ words per profile, including $2$-occurrence clusters with distribution $\{0\colon 175{,}982,\; 1\colon 5{,}456,\; 2\colon 2\}$) matches~\eqref{eq:gf} identically across all permutations of the multiplicities. Exhaustive inspection of $S_3$ and $S_4$ confirms that no non-monotone pattern of length $k \le 4$ satisfies total-order overlap rigidity, explaining why $k = 5$ is minimal. The overlap-shift classification and cluster-rigidity mechanism for $p_k$ ($k \ge 5$) are formally verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}) in \texttt{lean/P15\_ChenFangKitaev\_Stability.lean}.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

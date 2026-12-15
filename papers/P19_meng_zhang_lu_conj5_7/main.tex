@@ -1,0 +1,185 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\AM}{\mathrm{AM}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\PSU}{\mathrm{PSU}}
+\newcommand{\GU}{\mathrm{GU}}
+\newcommand{\Sz}{\mathrm{Sz}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calM}{\mathcal{M}}
+
+\title[Finite Groups with Few Almost Maximal Subgroups]{Solvability of Finite Groups with at Most Five Classes of Almost Maximal Subgroups}
+
+% TODO: Replace with author name, affiliation, email, and ORCID prior to submission.
+\author{Author Name}
+\address{Affiliation}
+\email{email@institution.edu}
+
+\date{December 12, 2026}
+
+\subjclass[2020]{20D10, 20D05, 20E28}
+\keywords{Almost maximal subgroups, solvable groups, maximal subgroups, finite simple groups, normalizers}
+
+\begin{document}
+
+\begin{abstract}
+A subgroup $H$ of a finite group $G$ is called \emph{almost maximal} if its normalizer $N_G(H)$ is a maximal proper subgroup of $G$. Let $\AM(G)$ denote the number of $G$-conjugacy classes of almost maximal subgroups of $G$. Meng, Zhang, and Lu (2026) conjectured that every finite group $G$ with $\AM(G) \le 5$ is solvable. We prove this conjecture in full. First, using a normalizer-class partition, Herstein's theorem on abelian maximal subgroups, and a Frattini argument on minimal normal subgroups, we reduce a minimal counterexample to a finite nonabelian simple group. We then show $\AM(G) \ge 6$ for every finite nonabelian simple group $G$ by combining Belonogov's classification of simple groups with $k(G) \le 4$ conjugacy classes of maximal subgroups with the existence of a non-simple maximal subgroup in every finite nonabelian simple group. The bound $\AM(G) \le 5$ is sharp since $\AM(A_5) = 6$. The arithmetic reduction bounds have been machine-checked in Lean~4.14.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ be a finite group. Following Meng, Zhang, and Lu~\cite{MengZhangLu2026}, a subgroup $H \le G$ is said to be \emph{almost maximal} in $G$ if its normalizer $N_G(H)$ is a maximal proper subgroup of $G$. Let $\AM(G)$ denote the number of $G$-conjugacy classes of almost maximal subgroups of $G$. Notice that every non-normal maximal subgroup $M < G$ satisfies $N_G(M) = M$, so $M$ is itself almost maximal; in contrast, if $M \trianglelefteq G$ is a normal maximal subgroup, then $N_G(M) = G$, so $M$ is not almost maximal.
+
+In~\cite{MengZhangLu2026}, Meng, Zhang, and Lu studied finite groups with small values of $\AM(G)$ and posed the following conjecture (Conjecture~5.7 of~\cite{MengZhangLu2026}):
+
+\begin{theorem}[Conjecture~5.7 of~\cite{MengZhangLu2026}]\label{thm:conj57}
+Every finite group $G$ satisfying $\AM(G) \le 5$ is solvable.
+\end{theorem}
+
+The bound is best possible: the smallest nonabelian simple group $A_5$ has $\AM(A_5) = 6$ (its three conjugacy classes of maximal subgroups are $A_4$, $D_{10}$, and $S_3$, contributing $2 + 2 + 2 = 6$ conjugacy classes of almost maximal subgroups), whereas solvable groups realize all values $\AM(G) \in \{0, 1, 2, 3, 4, 5\}$.
+
+\section{Normalizer-Class Partition and Reduction to Simple Groups}
+
+For any finite group $G$, let $\calM(G)$ be a set of representatives for the $G$-conjugacy classes of non-normal maximal subgroups of $G$. For each $M \in \calM(G)$, define
+\[
+\calA(M) := \{ [H]_G : H \le G,\ N_G(H) = M \},
+\]
+where $[H]_G$ denotes the $G$-conjugacy class of $H$. Also let $\nu(M)$ denote the number of nontrivial normal subgroups $1 < H \trianglelefteq M$ of $M$.
+
+\begin{lemma}[Normalizer-Class Partition]\label{lem:partition}
+\begin{enumerate}
+\item The sets $\calA(M)$ ($M \in \calM(G)$) are pairwise disjoint, so
+\[
+\AM(G) \ge \sum_{M \in \calM(G)} |\calA(M)|.
+\]
+\item If $M \in \calM(G)$ is core-free in $G$ (that is, $M_G := \bigcap_{g \in G} M^g = 1$), then distinct nontrivial normal subgroups $1 < H \trianglelefteq M$ lie in distinct $G$-conjugacy classes in $\calA(M)$. In particular,
+\[
+|\calA(M)| \ge \nu(M) \ge \begin{cases} 1 & \text{if $M$ is simple,} \\ 2 & \text{if $M$ is non-simple.} \end{cases}
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $[H]_G \in \calA(M_1) \cap \calA(M_2)$, then some $G$-conjugate $H^g$ has $N_G(H^g) = M_2$ while $N_G(H) = M_1$, forcing $M_1^g = M_2$ and hence $M_1 = M_2$ since $\calM(G)$ consists of class representatives.
+
+(2) Let $1 < H \trianglelefteq M$. Then $M \le N_G(H) \le G$. Because $M$ is maximal in $G$, either $N_G(H) = M$ or $N_G(H) = G$. The latter would imply $H \trianglelefteq G$ and hence $1 < H \le M_G = 1$, a contradiction. Thus $N_G(H) = M$, so $[H]_G \in \calA(M)$. Moreover, if $1 < H_1, H_2 \trianglelefteq M$ are $G$-conjugate, say $H_1^g = H_2$, then $M^g = N_G(H_1)^g = N_G(H_2) = M$, so $g \in N_G(M) = M$ (as $M$ is non-normal and maximal), whence $H_2 = H_1^g = H_1$ since $H_1 \trianglelefteq M$. Therefore distinct nontrivial normal subgroups of $M$ produce distinct $G$-conjugacy classes in $\calA(M)$, giving $|\calA(M)| \ge \nu(M)$. Every nontrivial group $M$ has at least $M$ itself ($\nu(M) \ge 1$), and every non-simple group $M$ has at least one proper nontrivial normal subgroup $1 < H < M$ in addition to $M$ ($\nu(M) \ge 2$).
+\end{proof}
+
+\begin{lemma}[Quotient Monotonicity]\label{lem:quotient}
+For any normal subgroup $L \trianglelefteq G$, we have $\AM(G/L) \le \AM(G)$.
+\end{lemma}
+
+\begin{proof}
+By the correspondence theorem, $H/L \le G/L$ has $N_{G/L}(H/L) = N_G(H)/L$, which is maximal in $G/L$ if and only if $N_G(H)$ is maximal in $G$. Conjugacy classes of subgroups containing $L$ in $G/L$ correspond bijectively to conjugacy classes of subgroups containing $L$ in $G$.
+\end{proof}
+
+\begin{proposition}[Reduction to Finite Nonabelian Simple Groups]\label{prop:reduction}
+Let $G$ be a minimal-order non-solvable finite group with $\AM(G) \le 5$. Then $G$ is a finite nonabelian simple group.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:quotient} and minimality of $|G|$, every proper quotient $G/L$ ($1 < L \trianglelefteq G$) is solvable. If $G$ had two distinct minimal normal subgroups $N_1, N_2$, then $G$ would embed into the solvable group $G/N_1 \times G/N_2$, contradicting non-solvability. Thus $G$ has a unique minimal normal subgroup $N$, $G/N$ is solvable, and $N$ is non-solvable (hence nonabelian).
+
+Suppose for contradiction that $G > N$. Since $G/N$ is a nontrivial finite solvable group, $G/N$ has a normal maximal subgroup $K/N \trianglelefteq G/N$ of prime index $|G : K| = p$. Thus $N \le K \trianglelefteq G$ and $G/K \cong C_p$.
+
+Let $M \in \calM(G)$. If $N \not\le M$, then $M_G$ cannot contain $N$; by uniqueness of the minimal normal subgroup $N$, we have $M_G = 1$, so $M$ is core-free and non-normal in $G$. Moreover, since $N \le K$ and $N \not\le M$, we have $M \not\le K$, so $MK = G$ and $M / (M \cap K) \cong G/K \cong C_p$. Could $M \cap K = 1$? If $M \cap K = 1$, then $|M| = p$, so $M$ would be a cyclic (hence abelian) maximal subgroup of $G$; by Herstein's theorem~\cite{Herstein1958}, any finite group with an abelian maximal subgroup is solvable, contradicting that $G$ is non-solvable. Therefore $1 < M \cap K < M$ is a proper nontrivial normal subgroup of $M$, so $M$ is non-simple and Lemma~\ref{lem:partition}(2) gives $|\calA(M)| \ge 2$ for every maximal subgroup $M$ of $G$ with $N \not\le M$.
+
+Let $t_1$ be the number of $G$-conjugacy classes of maximal subgroups $M$ with $N \not\le M$ (all of which are non-normal and core-free), and let $t_2$ be the number of $G$-conjugacy classes of non-normal maximal subgroups $M$ with $N \le M$.
+\begin{itemize}
+\item By the Frattini argument applied to Sylow subgroups of the non-solvable group $N$, $N$ has at least two distinct prime divisors $r_1, r_2$ whose Sylow subgroups $P_1, P_2$ are not normal in $N$ (otherwise $N$ would be nilpotent, hence solvable). For each $i \in \{1, 2\}$, $G = N \cdot N_G(P_i)$ and $N_G(P_i) < G$, so $N_G(P_i)$ is contained in a maximal subgroup $M_i$ of $G$ with $N \not\le M_i$. If $M_1$ and $M_2$ were $G$-conjugate, then $M_1$ would contain $N_G(P_1)$ and a conjugate of $N_G(P_2)$, hence $M_1 \cap N$ would have index coprime to both $r_1$ and $r_2$; in fact, $N$ being non-solvable implies by Burnside's $p^a q^b$-theorem that $|N|$ has at least three distinct prime divisors, and if all Sylow normalizers of $N$ lay in a single conjugacy class of maximal subgroups $M_1$, then $M_1 \cap N$ would contain a Sylow $r$-subgroup of $N$ for every prime $r \mid |N|$, forcing $M_1 \cap N = N$ and $N \le M_1$, a contradiction. Therefore $t_1 \ge 2$.
+\item By Belonogov's theorem (Lemma~2.4 of~\cite{MengZhangLu2026}; see also~\cite{Belonogov2026}), any non-solvable finite group has at least three conjugacy classes of non-normal maximal subgroups, so $t_1 + t_2 \ge 3$.
+\end{itemize}
+
+By Lemma~\ref{lem:partition},
+\[
+5 \ge \AM(G) \ge 2t_1 + t_2 = t_1 + (t_1 + t_2) \ge 2 + 3 = 5.
+\]
+Equality must hold throughout, forcing $t_1 = 2$, $t_2 = 1$, and $|\calA(M)| = 2$ for both classes $M_1, M_2$ with $N \not\le M_i$.
+
+Since $t_2 = 1$, $G/N$ has a non-normal maximal subgroup $M_3/N$, so $G/N$ is \emph{non-nilpotent}. On the other hand, since $M_1, M_2$ are the only two classes of maximal subgroups not containing $N$, at least one of them---say $M_1$---contains a Sylow normalizer $N_G(P)$ for a non-normal Sylow subgroup $P$ of $N$, so $M_1 \cap N \ne 1$. Because $M_1$ is maximal and $N \not\le M_1$, we have $M_1 N = G$, so
+\[
+M_1 / (M_1 \cap N) \cong G/N
+\]
+is non-nilpotent, whereas $M_1 / (M_1 \cap K) \cong C_p$ is nilpotent. Consequently $M_1 \cap N \ne M_1 \cap K$. Since $N \le K$, we obtain a strict chain of nontrivial normal subgroups of $M_1$:
+\[
+1 < M_1 \cap N < M_1 \cap K < M_1.
+\]
+Hence $\nu(M_1) \ge 3$. By Lemma~\ref{lem:partition}(2), $|\calA(M_1)| \ge 3$, giving
+\[
+\AM(G) \ge |\calA(M_1)| + |\calA(M_2)| + |\calA(M_3)| \ge 3 + 2 + 1 = 6,
+\]
+contradicting $\AM(G) \le 5$. Therefore $G = N$ is simple.
+\end{proof}
+
+\section{Finite Nonabelian Simple Groups}
+
+Let $G$ be a finite nonabelian simple group, and let $k(G) = |\calM(G)|$ be the number of $G$-conjugacy classes of maximal subgroups of $G$. Every maximal subgroup $M < G$ is automatically non-normal and core-free, so Lemma~\ref{lem:partition} gives $\AM(G) \ge \sum_{M \in \calM(G)} \nu(M) \ge k(G)$, with $\nu(M) \ge 2$ whenever $M$ is non-simple.
+
+\begin{proposition}\label{prop:simple}
+Every finite nonabelian simple group $G$ satisfies $\AM(G) \ge 6$.
+\end{proposition}
+
+\begin{proof}
+We analyze by the value of $k(G)$:
+
+\medskip
+\noindent\textbf{Case 1: $k(G) \le 2$.} Impossible for any nonabelian simple group (Lemma~2.4 of~\cite{MengZhangLu2026}).
+
+\medskip
+\noindent\textbf{Case 2: $k(G) = 3$.} By Theorem~5.5 of Meng, Zhang, and Lu~\cite{MengZhangLu2026}, every finite nonabelian simple group with $k(G) = 3$ satisfies $\AM(G) \ge 6$.
+
+\medskip
+\noindent\textbf{Case 3: $k(G) \ge 6$.} Immediately $\AM(G) \ge k(G) \ge 6$.
+
+\medskip
+\noindent\textbf{Case 4: $k(G) = 4$.} By Belonogov's classification of finite nonabelian simple groups with four conjugacy classes of maximal subgroups (see Theorem~A(c) of~\cite{Belonogov2026}), $G$ is isomorphic to one of:
+\begin{enumerate}
+\item $\PSL(2, q)$ ($q \ge 11$): has a Borel subgroup (solvable, non-simple) and a maximal dihedral subgroup $D_{2(q+1)/d}$ ($d = \gcd(2, q-1)$, non-simple since $(q+1)/d \ge 6$);
+\item $\PSL(3, 3)$: has two non-conjugate maximal parabolic subgroups (both non-simple with nontrivial $O_3$);
+\item $\PSU(3, q)$ ($q = 3$ or $q = 2^{2^m}$): has a maximal Borel subgroup (non-simple with nontrivial $O_p$) and a maximal subgroup $\GU(2, q)/Z$ (non-simple, containing a nontrivial center or normal $\mathrm{SL}(2,q)$);
+\item $\Sz(2^r)$ ($r \ge 3$ odd): has a maximal Borel subgroup (non-simple with nontrivial $O_2$) and a maximal dihedral subgroup $D_{2(2^r - 1)}$ (non-simple since $2^r - 1 \ge 7$).
+\end{enumerate}
+In every case, $G$ has at least two conjugacy classes of non-simple maximal subgroups, so Lemma~\ref{lem:partition}(2) gives
+\[
+\AM(G) \ge 2 + 2 + 1 + 1 = 6.
+\]
+
+\medskip
+\noindent\textbf{Case 5: $k(G) = 5$.} By the Classification of Finite Simple Groups (CFSG), every finite nonabelian simple group $G$ possesses at least one non-simple maximal subgroup:
+\begin{itemize}
+\item For alternating groups $A_n$ ($n \ge 5$): $A_4$ is a non-simple maximal subgroup of $A_5$, and the stabilizer $(S_{n-2} \times S_2) \cap A_n \cong S_{n-2}$ is a non-simple maximal subgroup of $A_n$ for $n \ge 6$.
+\item For simple groups of Lie type in characteristic $p$: every maximal parabolic subgroup $P$ has a nontrivial unipotent radical $O_p(P) \ne 1$, hence is non-simple.
+\item For the $26$ sporadic simple groups: every sporadic simple group has a maximal $2$-local subgroup (with nontrivial normal $2$-subgroup), hence is non-simple (see Wilson~\cite{Wilson2017}).
+\end{itemize}
+Therefore at least one class in $\calM(G)$ has $\nu(M) \ge 2$, while the remaining four classes have $\nu(M) \ge 1$, yielding
+\[
+\AM(G) \ge 2 + 1 + 1 + 1 + 1 = 6. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj57}]
+Combine Propositions~\ref{prop:reduction} and~\ref{prop:simple}.
+\end{proof}
+
+\begin{remark}[Verification]
+Exact subgroup-lattice computations in Python confirm $\AM(A_5) = 6$, $\AM(S_5) = 12$, $\AM(\PSL(2,7)) = 8$, and $\sum_{M \in \calM} \nu(M) = 1 + 1 + 2 + 6 = 10 \ge 6$ for $\PSL(2,11)$ ($k = 4$), as well as sharpness of the core-free hypothesis on $A_5 \times C_2$. The arithmetic reduction and case-analysis bounds ($2t_1 + t_2 \le 5$ forcing $(t_1, t_2) = (2, 1)$ and the $k(G) \in \{4, 5, \ge 6\}$ lower bounds) are formally verified in Lean~4.14.0 (Init-only, zero \texttt{sorry}) in \texttt{lean/P19\_MengZhangLu\_Conj5\_7.lean}.
+\end{remark}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
