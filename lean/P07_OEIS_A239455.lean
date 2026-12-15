@@ -93,10 +93,13 @@ theorem runsOf_replicate_append (v : Nat) : ∀ (len : Nat) (w : List Nat),
   | 0, w, hne => by
     simpa [List.replicate] using runsOf_cons_ne v w hne
   | len + 1, w, hne => by
-    have hrep : List.replicate (len + 2) v ++ w = v :: (List.replicate (len + 1) v ++ w) := rfl
-    rw [hrep]
-    dsimp only [runsOf]
-    rw [runsOf_replicate_append v len w hne]
+    have ih := runsOf_replicate_append v len w hne
+    have hstep : runsOf (v :: (List.replicate (len + 1) v ++ w)) =
+        match runsOf (List.replicate (len + 1) v ++ w) with
+        | [] => [(v, 1)]
+        | (v', l) :: rest => if v = v' then (v', l + 1) :: rest else (v, 1) :: (v', l) :: rest := rfl
+    change runsOf (v :: (List.replicate (len + 1) v ++ w)) = (v, len + 2) :: runsOf w
+    rw [hstep, ih]
     simp
 
 theorem expand_head_ne (v : Nat) : ∀ (rs : List Run),

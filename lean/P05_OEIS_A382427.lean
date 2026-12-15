@@ -173,7 +173,9 @@ theorem odd_even_interleaving (L : List Block)
       intro a c; induction a with
       | nil => simp [countBlock]
       | cons x xs ih => simp [countBlock, ih]; omega
-    conv_rhs => rw [hsplit, hadd]
+    have hEq := hadd (L.take h) (L.drop h)
+    rw [← hsplit] at hEq
+    exact hEq.symm
 
 /-- Extremal Pigeonhole Bound: In any anti-run block list of length m,
     every value v appears at most (m + 1) / 2 times (i.e., 2 * countVal v bs <= m + 1). -/

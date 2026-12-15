@@ -91,25 +91,27 @@ theorem composite_dvd_fact {m : Nat} (hm : 5 ≤ m) (hc : IsComposite m) :
   · have hbm : b ≤ m - 1 := by
       have : 2 * b ≤ a * b := Nat.mul_le_mul_right b ha
       omega
-    rw [← hab]
+    rw [← hab] at hbm ⊢
     exact mul_dvd_fact_of_lt (by omega) hlt hbm
   · by_cases hgt : b < a
     · have ham : a ≤ m - 1 := by
         have : a * 2 ≤ a * b := Nat.mul_le_mul_left a hb
         omega
-      rw [← hab, Nat.mul_comm a b]
+      rw [← hab] at ham ⊢
+      rw [Nat.mul_comm a b] at ham ⊢
       exact mul_dvd_fact_of_lt (by omega) hgt ham
     · have haeq : a = b := by omega
       subst haeq
       have ha3 : 3 ≤ a := by
-        by_contra hlt3
-        have : a = 2 := by omega
-        subst this
-        omega
+        match a, ha, hab with
+        | 0, _, _ => omega
+        | 1, _, _ => omega
+        | 2, _, hab => omega
+        | _ + 3, _, _ => omega
       have h2am : 2 * a ≤ m - 1 := by
         have : 3 * a ≤ a * a := Nat.mul_le_mul_right a ha3
         omega
-      rw [← hab]
+      rw [← hab] at h2am ⊢
       exact sq_dvd_fact ha3 h2am
 
 private theorem dvd_of_dvd_add_right {k x y : Nat} (hxy : k ∣ x + y) (hy : k ∣ y) : k ∣ x := by
@@ -143,19 +145,22 @@ private theorem even_of_dvd_pow2 {g n : Nat} (hg : 2 ≤ g) (hd : g ∣ 2 ^ n) :
         rw [hg1] at hmod
         omega
       refine ih ⟨q / 2, ?_⟩
+      have hq2 : q = 2 * (q / 2) := by omega
+      rw [hq2, ← Nat.mul_assoc, Nat.mul_comm g 2, Nat.mul_assoc] at hq
       omega
 
 private theorem eq_one_of_dvd_pow2_pow3 {g n : Nat} (h2 : g ∣ 2 ^ n) (h3 : g ∣ 3 ^ n) : g = 1 := by
   have hgpos : 0 < g := by
-    by_contra h0
-    have hgeq : g = 0 := by omega
-    subst hgeq
-    rcases h2 with ⟨q, hq⟩
-    have hp : 0 < 2 ^ n := by
-      induction n with
-      | zero => decide
-      | succ k ih => rw [Nat.pow_succ]; omega
-    omega
+    cases Nat.eq_zero_or_pos g with
+    | inl hgeq =>
+      subst hgeq
+      rcases h2 with ⟨q, hq⟩
+      have hp : 0 < 2 ^ n := by
+        induction n with
+        | zero => decide
+        | succ k ih => rw [Nat.pow_succ]; omega
+      omega
+    | inr hpos => exact hpos
   by_cases hge2 : 2 ≤ g
   · have h2g : 2 ∣ g := even_of_dvd_pow2 hge2 h2
     have h2p3 : 2 ∣ 3 ^ n := Nat.dvd_trans h2g h3
@@ -167,10 +172,10 @@ private theorem eq_one_of_dvd_pow2_pow3 {g n : Nat} (h2 : g ∣ 2 ^ n) (h3 : g �
 /-- Main Composite Theorem (OEIS A308090): for any composite m >= 5, a308090 (m - 1) = 1. -/
 theorem composite_a308090_eq_one {m : Nat} (hm : 5 ≤ m) (hc : IsComposite m) :
     a308090 (m - 1) = 1 := by
-  set n := m - 1
+  let n := m - 1
   have hnm : n + 1 = m := by omega
   have hfact : m ∣ fact n := composite_dvd_fact hm hc
-  set g := a308090 n
+  let g := a308090 n
   have hg_2 : g ∣ 2 ^ n + fact n := Nat.gcd_dvd_left (2 ^ n + fact n) _
   have hg_r : g ∣ Nat.gcd (3 ^ n + fact n) (n + 1) := Nat.gcd_dvd_right (2 ^ n + fact n) _
   have hg_3 : g ∣ 3 ^ n + fact n := Nat.dvd_trans hg_r (Nat.gcd_dvd_left (3 ^ n + fact n) (n + 1))
@@ -189,16 +194,20 @@ theorem prime_a308090_eq_p {p : Nat} (hp : 5 ≤ p)
     (hFermat3 : 3 ^ (p - 1) % p = 1)
     (hWilson : fact (p - 1) % p = p - 1) :
     a308090 (p - 1) = p := by
-  set n := p - 1
+  let n := p - 1
   have hnp : n + 1 = p := by omega
   have hd2 : p ∣ 2 ^ n + fact n := by
     apply Nat.dvd_of_mod_eq_zero
-    rw [Nat.add_mod, hFermat2, hWilson]
+    rw [Nat.add_mod]
+    dsimp only [n]
+    rw [hFermat2, hWilson]
     have : 1 + (p - 1) = p := by omega
     rw [this, Nat.mod_self]
   have hd3 : p ∣ 3 ^ n + fact n := by
     apply Nat.dvd_of_mod_eq_zero
-    rw [Nat.add_mod, hFermat3, hWilson]
+    rw [Nat.add_mod]
+    dsimp only [n]
+    rw [hFermat3, hWilson]
     have : 1 + (p - 1) = p := by omega
     rw [this, Nat.mod_self]
   have hdp : p ∣ a308090 n := by
@@ -211,13 +220,15 @@ theorem prime_a308090_eq_p {p : Nat} (hp : 5 ≤ p)
     exact Nat.dvd_trans (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_right _ _)
   have hle1 : p ≤ a308090 n := by
     have hpos : 0 < a308090 n := by
-      by_contra h0
-      have hzeq : a308090 n = 0 := by omega
-      rw [hzeq] at hdp
-      rcases hdp with ⟨q, hq⟩
-      omega
+      cases Nat.eq_zero_or_pos (a308090 n) with
+      | inl hzeq =>
+        rw [hzeq] at hpd
+        rcases hpd with ⟨q, hq⟩
+        omega
+      | inr hpos => exact hpos
     exact Nat.le_of_dvd hpos hdp
-  have hle2 : a308090 n ≤ p := Nat.le_of_dvd (by omega) hpd
-  omega
+  have hp0 : 0 < p := by omega
+  have hle2 : a308090 n ≤ p := Nat.le_of_dvd hp0 hpd
+  exact Nat.le_antisymm hle2 hle1
 
 end P11_OEIS_A308090

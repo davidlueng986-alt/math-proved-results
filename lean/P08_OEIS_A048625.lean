@@ -73,13 +73,12 @@ theorem D_rec (n : Nat) : D (n + 3) = D n - D (n + 1) := by
   have h5 : (u (n + 5) : Int) = (u (n + 2) : Int) + (u n : Int) + (u (n + 1) : Int) + (u (n + 2) : Int) := by
     have : u (n + 5) = u (n + 4) + u (n + 2) := rfl
     rw [this, Int.natCast_add, h4]
-  rw [h5, h4, h3]
-  set x : Int := (u n : Int)
-  set y : Int := (u (n + 1) : Int)
-  set z : Int := (u (n + 2) : Int)
-  rw [Int.add_mul, Int.add_mul, Int.add_mul, Int.add_mul, Int.add_mul]
-  rw [Int.mul_add, Int.mul_add, Int.mul_add, Int.mul_add, Int.mul_add,
-      Int.mul_add, Int.mul_add, Int.mul_add, Int.mul_add, Int.mul_add]
+  have h21 : n + 1 + 1 = n + 2 := rfl
+  rw [h21, h5, h4, h3]
+  generalize (u n : Int) = x
+  generalize (u (n + 1) : Int) = y
+  generalize (u (n + 2) : Int) = z
+  simp only [Int.add_mul, Int.mul_add]
   rw [Int.mul_comm y x, Int.mul_comm z x, Int.mul_comm z y]
   omega
 
@@ -92,12 +91,13 @@ private theorem D_strict_aux (n : Nat) :
   | zero => exact ⟨⟨by decide, by decide⟩, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩⟩
   | succ k ih =>
     refine ⟨ih.2.1, ih.2.2, ?_⟩
-    have hrec := D_rec (k + 2)
+    have hrec : D (k + 5) = D (k + 2) - D (k + 3) := D_rec (k + 2)
     have hu : (u (k + 5) : Int) = (u (k + 4) : Int) + (u (k + 2) : Int) := by
       have : u (k + 5) = u (k + 4) + u (k + 2) := rfl
       rw [this, Int.natCast_add]
     have hmono : (u (k + 3) : Int) ≤ (u (k + 4) : Int) := by
       exact Int.ofNat_le.mpr (u_mono (k + 3))
+    change -(u (k + 5) : Int) < 2 * D (k + 5) ∧ 2 * D (k + 5) < (u (k + 5) : Int)
     omega
 
 /-- Rounding-window bound: -u(n) < 2 * D(n) <= u(n) for all n : Nat. -/
